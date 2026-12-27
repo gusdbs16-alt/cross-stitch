@@ -3,543 +3,2028 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>식빵 굽는 젖소 고양이 · 50×50 십자수 도안 트래커</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
-          },
-          colors: {
-            studio: {
-              bg: '#faf8f5',
-              card: '#ffffff',
-              border: '#e7e2da',
-              ink: '#2d2a26',
-              muted: '#736c64',
-              accent: '#c26d48',
-              accentHover: '#a85a38',
-              mint: '#10b981',
-            }
-          }
-        }
-      }
-    };
-  </script>
+  <title>🧵 십자수 도안 보관함</title>
   <style>
-    body {
-      background-color: #faf8f5;
-      color: #2d2a26;
+    :root {
+      --bg: #faf8f5;
+      --card: #ffffff;
+      --surface: #f4f1ec;
+      --border: #e6e0d8;
+      --border-strong: #d5cdc2;
+      --ink: #2a2623;
+      --muted: #706961;
+      --accent: #6d4aff;
+      --accent-soft: #f2eeff;
+      --accent-border: #d5c8ff;
+      --amber: #d97706;
+      --amber-soft: #fef3c7;
+      --mint: #10b981;
+      --mint-dark: #059669;
+      --mint-soft: #ecfdf5;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+      --shadow-sm: 0 1px 3px rgba(42, 38, 35, 0.06);
+      --shadow-md: 0 8px 24px rgba(42, 38, 35, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
     }
-    /* Custom subtle scrollbars */
-    .canvas-scroll::-webkit-scrollbar {
-      width: 10px;
-      height: 10px;
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.45;
     }
-    .canvas-scroll::-webkit-scrollbar-track {
-      background: #f1ede6;
+
+    button, input, select, textarea {
+      font-family: inherit;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* =========================================================================
+       SHARED COMPONENTS
+       ========================================================================= */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.08s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: var(--surface);
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: #403a35;
+      border-color: #403a35;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    .btn-accent:hover:not(:disabled) {
+      background: #5b38e6;
+    }
+
+    .btn-danger {
+      background: var(--rose-soft);
+      color: var(--rose);
+      border-color: #fecdd3;
+    }
+
+    .btn-danger:hover:not(:disabled) {
+      background: #ffe4e6;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
       border-radius: 8px;
     }
-    .canvas-scroll::-webkit-scrollbar-thumb {
-      background: #cfc7bc;
+
+    /* =========================================================================
+       VIEW 1: PATTERN LIBRARY (도안 목록 화면)
+       ========================================================================= */
+    .lib-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .lib-header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .lib-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .lib-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .lib-brand h1 {
+      margin: 0;
+      font-size: 19px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .lib-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .summary-pills {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .summary-pill {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .summary-pill strong {
+      color: var(--ink);
+    }
+
+    .lib-main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      flex: 1;
+    }
+
+    .lib-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-tabs {
+      display: inline-flex;
+      background: #efeae3;
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      gap: 3px;
+    }
+
+    .filter-tab {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 12px;
       border-radius: 8px;
-      border: 2px solid #f1ede6;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
     }
-    .canvas-scroll::-webkit-scrollbar-thumb:hover {
-      background: #b5aba0;
+
+    .filter-tab.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
     }
-    .touch-none-canvas {
+
+    .search-box {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+      max-width: 320px;
+    }
+
+    .search-box input {
+      width: 100%;
+      padding: 8px 12px 8px 34px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .search-box input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(109, 74, 255, 0.12);
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 13px;
+      color: var(--muted);
+      pointer-events: none;
+    }
+
+    /* Pattern List Grid */
+    .pattern-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 820px) {
+      .pattern-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 14px;
+      }
+    }
+
+    .pattern-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      position: relative;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .pattern-card:hover {
+      border-color: var(--border-strong);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .pattern-thumb-wrap {
+      width: 92px;
+      height: 92px;
+      flex-shrink: 0;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #f7f4ee;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      padding: 4px;
+    }
+
+    @media (min-width: 520px) {
+      .pattern-thumb-wrap {
+        width: 104px;
+        height: 104px;
+      }
+    }
+
+    .pattern-thumb-canvas {
+      max-width: 100%;
+      max-height: 100%;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .pattern-card-body {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .pattern-card-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .pattern-card-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .badge-complete {
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+      border: 1px solid #a7f3d0;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .badge-repeat {
+      background: var(--accent-soft);
+      color: #4c2db8;
+      border: 1px solid var(--accent-border);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+
+    .tag-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .tag-chip {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+
+    .card-progress-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .card-progress-meta strong {
+      color: var(--mint-dark);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: #ebe6df;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--mint);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .card-delete-btn {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      border: 1px solid #fecdd3;
+      background: #fff;
+      color: var(--rose);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 7px;
+      cursor: pointer;
+      z-index: 2;
+    }
+
+    .card-delete-btn:hover {
+      background: var(--rose-soft);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 48px 16px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    /* =========================================================================
+       VIEW 2: TRACKER WORKSPACE (도안 작업 화면)
+       ========================================================================= */
+    .tracker-header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tracker-header-inner {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .tracker-top-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tracker-nav-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .tracker-title-wrap {
+      min-width: 0;
+    }
+
+    .tracker-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tracker-pct-badge {
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--mint-soft);
+      color: var(--mint-dark);
+    }
+
+    .quick-select {
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 12.5px;
+      font-weight: 600;
+      max-width: 200px;
+      cursor: pointer;
+    }
+
+    .tracker-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .save-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      color: var(--mint-dark);
+      font-weight: 700;
+    }
+
+    .save-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--mint);
+    }
+
+    .tracker-progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex: 1;
+      min-width: 200px;
+      max-width: 340px;
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      flex: 1;
+      max-width: 1440px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 12px 14px 28px;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    @media (min-width: 1024px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr) 330px;
+        padding: 16px 20px 32px;
+      }
+    }
+
+    .main-col, .side-col {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .seg-group {
+      display: inline-flex;
+      background: #f3efe9;
+      padding: 3px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      gap: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .seg-btn.active {
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    .toolbar-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background: #f7f4ef;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 2px 5px;
+    }
+
+    .icon-btn {
+      width: 28px;
+      height: 28px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--ink);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .icon-btn:hover {
+      background: #e9e3da;
+    }
+
+    .zoom-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 38px;
+      text-align: center;
+    }
+
+    .toggle-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    /* Edit Bar */
+    .edit-bar {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: var(--radius-md);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .edit-brushes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .brush-btn {
+      border: 1px solid #fcd34d;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 8px;
+      padding: 4px 8px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .brush-btn.active {
+      background: #fff;
+      border-color: #d97706;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.25);
+    }
+
+    /* Inspector */
+    .inspector {
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .coord-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 700;
+      background: #f3efe9;
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .spotlight-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--amber-soft);
+      color: #92400e;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 12px;
+    }
+
+    .spotlight-pill button {
+      border: none;
+      background: none;
+      color: #b45309;
+      text-decoration: underline;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 0;
+      font-size: 12px;
+    }
+
+    /* Canvas Viewport */
+    .canvas-viewport {
+      overflow: auto;
+      padding: 12px;
+      max-height: 72vh;
+      min-height: 360px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: flex-start;
+      background: #fff;
+      position: relative;
+    }
+
+    .canvas-center-wrap {
+      margin: auto;
+      display: inline-block;
+    }
+
+    #patternCanvas {
+      display: block;
+      user-select: none;
+      -webkit-user-select: none;
+      border-radius: 6px;
+    }
+
+    .touch-none {
       touch-action: none;
+      cursor: crosshair;
     }
-    .touch-pan-canvas {
+
+    .touch-pan {
       touch-action: pan-x pan-y;
+      cursor: grab;
+    }
+
+    /* Special Pattern Controls */
+    .special-card {
+      padding: 12px 14px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: var(--radius-lg);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .repeat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .counter-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fff;
+      border: 1px solid var(--accent-border);
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #4c2db8;
+    }
+
+    .counter-btn {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: #4c2db8;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .variant-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .variant-btn {
+      border: 1px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.8);
+      color: #4c2db8;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .variant-btn.active {
+      background: #5c184e;
+      color: #fff;
+      border-color: #5c184e;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #fff;
+      border: 1px solid var(--accent-border);
+      padding: 8px 10px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Legend */
+    .legend-card {
+      padding: 14px;
+    }
+
+    .legend-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    @media (min-width: 1024px) {
+      .legend-header { cursor: default; }
+      .mobile-chevron { display: none !important; }
+      .legend-list.collapsed { display: flex !important; }
+    }
+
+    .legend-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .legend-list.collapsed {
+      display: none;
+    }
+
+    .color-row {
+      width: 100%;
+      text-align: left;
+      border: 1px solid var(--border);
+      background: #faf8f5;
+      border-radius: 12px;
+      padding: 9px 10px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .color-row:hover { background: #f3efe9; }
+
+    .color-row.active {
+      background: #fffbeb;
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22);
+    }
+
+    .color-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .swatch {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(0, 0, 0, 0.16);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .color-bar-track {
+      width: 100%;
+      height: 5px;
+      background: #e6e0d8;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .color-bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .manage-card {
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* =========================================================================
+       MODALS & TOAST
+       ========================================================================= */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 60;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0 0 12px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 12px;
+    }
+
+    .form-group label {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .form-input, .form-textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-input:focus, .form-textarea:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .form-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #272421;
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 18px;
+      border-radius: 999px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 80;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .tip-footer {
+      font-size: 11.5px;
+      color: var(--muted);
+      padding: 0 4px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
     }
   </style>
 </head>
-<body class="font-sans min-h-screen flex flex-col selection:bg-amber-200 selection:text-stone-900">
+<body>
 
-  <!-- Top Header -->
-  <header class="bg-white border-b border-studio-border sticky top-0 z-30 shadow-sm">
-    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-xl shrink-0">
-          🐱
-        </div>
-        <div>
-          <div class="flex items-center gap-2 flex-wrap">
-            <h1 class="text-base sm:text-lg font-bold tracking-tight text-studio-ink">
-              식빵 굽는 젖소 고양이
-            </h1>
-            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 text-studio-muted border border-stone-200">
-              50×50 · 14ct 약 9.1×9.1cm
-            </span>
+  <!-- =======================================================================
+       VIEW 1: PATTERN LIBRARY (도안 목록 화면)
+       ======================================================================= -->
+  <div id="libraryView">
+    <header class="lib-header">
+      <div class="lib-header-inner">
+        <div class="lib-top-row">
+          <div class="lib-brand">
+            <h1>🧵 십자수 도안 보관함</h1>
           </div>
-          <div class="flex items-center gap-2 mt-0.5 text-xs text-studio-muted">
-            <span id="saveStatusBadge" class="inline-flex items-center gap-1 text-emerald-700 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              자동 저장됨
-            </span>
+          <div class="lib-actions">
+            <button id="openAddModalBtn" class="btn btn-accent" type="button">+ 새 도안 추가</button>
+            <button id="libExportAllBtn" class="btn" type="button">💾 전체 백업</button>
+            <button id="libImportAllBtn" class="btn" type="button">📂 백업 불러오기</button>
+            <input id="libImportFileInput" type="file" accept=".json" class="hidden" />
+          </div>
+        </div>
+        <div class="summary-pills">
+          <span class="summary-pill">총 도안 <strong id="sumTotalPatterns">0</strong>개</span>
+          <span class="summary-pill">진행 중 <strong id="sumInProgress">0</strong>개</span>
+          <span class="summary-pill">총 완성 <strong id="sumCompletedCount">0</strong>회</span>
+        </div>
+      </div>
+    </header>
+
+    <main class="lib-main">
+      <div class="lib-controls">
+        <div class="filter-tabs" role="tablist">
+          <button class="filter-tab active" data-filter="all" type="button">전체</button>
+          <button class="filter-tab" data-filter="progress" type="button">진행 중</button>
+          <button class="filter-tab" data-filter="done" type="button">완료</button>
+        </div>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input id="libSearchInput" type="text" placeholder="도안 이름이나 태그 검색..." />
+        </div>
+      </div>
+
+      <div id="patternListGrid" class="pattern-grid"></div>
+      <div id="libEmptyState" class="empty-state hidden">
+        조건에 맞는 도안이 없습니다. 검색어를 지우거나 새 도안을 추가해 보세요.
+      </div>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       VIEW 2: INTERACTIVE TRACKER (도안 작업 화면)
+       ======================================================================= -->
+  <div id="trackerView" class="hidden">
+    <header class="tracker-header">
+      <div class="tracker-header-inner">
+        <div class="tracker-top-row">
+          <div class="tracker-nav-left">
+            <button id="backToLibraryBtn" class="btn btn-sm" type="button">← 목록</button>
+            <div class="tracker-title-wrap">
+              <h2 class="tracker-title">
+                <span id="trackerTitleText">도안 이름</span>
+                <span id="trackerPctBadge" class="tracker-pct-badge">0%</span>
+              </h2>
+            </div>
+          </div>
+          <select id="quickPatternSelect" class="quick-select" aria-label="다른 도안으로 빠르게 이동"></select>
+        </div>
+
+        <div class="tracker-meta-row">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="saveStatusBadge" class="save-badge"><span class="save-dot"></span> 자동 저장됨</span>
             <span>·</span>
-            <span>정중앙 (25, 25)부터 시작 추천</span>
+            <span id="trackerSubtitleText">규격 정보</span>
+          </div>
+          <div class="tracker-progress-wrap">
+            <div style="flex:1;">
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; margin-bottom:3px;">
+                <span>진행률</span>
+                <span><strong id="totalDoneText" style="color:var(--ink);">0</strong> / <span id="totalStitchesText">0</span>코 (<strong id="totalPercentText" style="color:var(--mint-dark);">0.0%</strong>)</span>
+              </div>
+              <div class="progress-track">
+                <div id="totalProgressBar" class="progress-fill" style="width:0%"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
+    </header>
 
-      <!-- Overall Progress -->
-      <div class="flex items-center gap-4 sm:min-w-[280px]">
-        <div class="flex-1">
-          <div class="flex items-baseline justify-between text-xs mb-1">
-            <span class="font-semibold text-studio-ink">전체 진행률</span>
-            <span class="text-studio-muted">
-              <strong id="totalDoneText" class="text-studio-ink font-bold">0</strong> / <span id="totalStitchesText">0</span>코
-              (<span id="totalPercentText" class="text-emerald-600 font-bold">0.0%</span>)
-            </span>
-          </div>
-          <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
-            <div id="totalProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </header>
-
-  <!-- Main Workspace -->
-  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-
-    <!-- Left Column: Toolbar + Interactive Canvas -->
-    <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3 min-w-0">
-
-      <!-- Control Toolbar -->
-      <div class="bg-white border border-studio-border rounded-2xl p-2.5 sm:p-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
-
-        <!-- Interaction Mode Toggle -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200">
-            <button id="modeCheckBtn" type="button"
-              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-studio-ink shadow-sm">
-              <span>✓</span> 체크 모드
-            </button>
-            <button id="modePanBtn" type="button"
-              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-studio-muted hover:text-studio-ink">
-              <span>✋</span> 이동(손바닥)
-            </button>
-            <button id="modeEditBtn" type="button"
-              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-studio-muted hover:text-studio-ink">
-              <span>✎</span> 도안 미세 수정
-            </button>
-          </div>
-        </div>
-
-        <!-- View Mode Toggle -->
-        <div class="flex items-center gap-1.5 flex-wrap">
-          <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200">
-            <button data-view="color" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-studio-ink shadow-sm">
-              기호+색상
-            </button>
-            <button data-view="bw" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-studio-muted hover:text-studio-ink">
-              흑백 기호
-            </button>
-            <button data-view="preview" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-studio-muted hover:text-studio-ink">
-              완성 미리보기
-            </button>
-          </div>
-        </div>
-
-        <!-- Zoom & Quick Actions -->
-        <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
-          <div class="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2 py-1">
-            <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-stone-200 flex items-center justify-center font-bold text-stone-700 transition" title="축소">−</button>
-            <input id="zoomSlider" type="range" min="60" max="260" step="10" value="110" class="w-20 sm:w-24 accent-amber-600 cursor-pointer" />
-            <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-stone-200 flex items-center justify-center font-bold text-stone-700 transition" title="확대">+</button>
-            <span id="zoomLabel" class="text-xs font-semibold text-stone-600 w-10 text-center">110%</span>
-            <button id="zoomFitBtn" type="button" class="text-xs font-medium px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 text-stone-700 transition">
-              맞춤
-            </button>
+    <main class="workspace">
+      <!-- Left Main Column -->
+      <section class="main-col">
+        <!-- Toolbar -->
+        <div class="card toolbar">
+          <div class="seg-group" aria-label="작업 모드">
+            <button id="modeCheckBtn" class="seg-btn active" type="button">✓ 체크</button>
+            <button id="modePanBtn" class="seg-btn" type="button">✋ 이동</button>
+            <button id="modeEditBtn" class="seg-btn" type="button">✏️ 도안 수정</button>
           </div>
 
-          <div class="flex items-center gap-1.5">
-            <button id="undoBtn" type="button" disabled
-              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1">
-              <span>↩</span> 되돌리기
-            </button>
-            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-stone-200 bg-white text-stone-700 cursor-pointer select-none hover:bg-stone-50">
-              <input id="dimCompletedToggle" type="checkbox" class="rounded accent-emerald-600" />
-              <span>완료 칸 흐리게</span>
+          <div class="seg-group" aria-label="보기 모드">
+            <button data-view="color" class="seg-btn view-mode-btn active" type="button">기호+색상</button>
+            <button data-view="bw" class="seg-btn view-mode-btn" type="button">흑백 기호</button>
+            <button data-view="preview" class="seg-btn view-mode-btn" type="button">완성 미리보기</button>
+          </div>
+
+          <div class="toolbar-right">
+            <div class="zoom-box">
+              <button id="zoomOutBtn" class="icon-btn" type="button" title="축소">−</button>
+              <span id="zoomLabel" class="zoom-label">110%</span>
+              <button id="zoomInBtn" class="icon-btn" type="button" title="확대">+</button>
+              <button id="zoomFitBtn" class="btn btn-sm" type="button" style="border:none; background:transparent; padding:4px 7px;">맞춤</button>
+            </div>
+            <button id="undoBtn" class="btn btn-sm" type="button" disabled>↩ 되돌리기</button>
+            <label class="toggle-chip">
+              <input id="dimCompletedToggle" type="checkbox" />
+              <span>완료 흐리게</span>
             </label>
           </div>
         </div>
-      </div>
 
-      <!-- Optional Edit Palette Bar (Visible only in Edit Mode) -->
-      <div id="editPaletteBar" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-        <div class="flex items-center gap-2 text-xs text-amber-900 font-medium">
-          <span class="px-2 py-0.5 rounded-md bg-amber-200/80 font-bold">도안 수정 모드</span>
-          <span>칠할 색상을 고른 뒤 격자를 클릭/드래그하세요.</span>
+        <!-- Edit Palette Bar -->
+        <div id="editPaletteBar" class="edit-bar hidden">
+          <div style="font-size:12px; font-weight:700; color:#92400e;">✏️ 수정 모드 · 색상을 고르고 칸을 탭/드래그하세요</div>
+          <div id="editColorButtons" class="edit-brushes"></div>
         </div>
-        <div id="editColorButtons" class="flex items-center gap-1.5 flex-wrap"></div>
-      </div>
 
-      <!-- Coordinate Inspector & Spotlight Banner -->
-      <div class="bg-white border border-studio-border rounded-2xl px-3.5 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex items-center gap-2.5 flex-wrap">
-          <span class="font-semibold text-studio-muted">좌표</span>
-          <span id="coordDisplay" class="font-mono font-bold text-studio-ink bg-stone-100 px-2 py-0.5 rounded-md border border-stone-200">
-            X: --, Y: --
-          </span>
-          <span id="cellInfoDisplay" class="text-studio-muted">
-            격자 위에 마우스를 올리거나 칸을 터치해 보세요
-          </span>
-        </div>
-        <div id="spotlightBanner" class="hidden items-center gap-2 bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg font-semibold">
-          <span id="spotlightBannerText">색상 강조 중</span>
-          <button id="clearSpotlightBtn" type="button" class="underline hover:text-amber-700">해제</button>
-        </div>
-      </div>
-
-      <!-- Canvas Container -->
-      <div id="canvasViewport" class="bg-white border border-studio-border rounded-2xl shadow-sm overflow-auto canvas-scroll relative flex items-start justify-start p-3 sm:p-5"
-           style="max-height: 74vh; min-height: 420px;">
-        <div class="mx-auto my-auto inline-block">
-          <canvas id="patternCanvas" class="block select-none touch-none-canvas cursor-crosshair rounded-lg"></canvas>
-        </div>
-      </div>
-
-      <!-- Helpful Tips Footer under Canvas -->
-      <div class="text-xs text-studio-muted px-1 flex flex-wrap items-center justify-between gap-2">
-        <span>💡 <strong>팁:</strong> 체크 모드에서 드래그하면 여러 칸을 한 번에 체크/해제할 수 있습니다. 모바일에서 화면을 옮길 땐 <strong>이동(손바닥)</strong> 모드를 켜주세요.</span>
-        <span>우측 색상표에서 실 번호를 클릭하면 해당 색상만 밝게 강조됩니다.</span>
-      </div>
-    </section>
-
-    <!-- Right Column: DMC Color Key & Backup Controls -->
-    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
-
-      <!-- DMC Color Key Card -->
-      <div class="bg-white border border-studio-border rounded-2xl p-4 shadow-sm">
-        <div class="flex items-center justify-between mb-3">
-          <div>
-            <h2 class="text-sm font-bold text-studio-ink">DMC 색상표 · 색상 강조</h2>
-            <p class="text-[11px] text-studio-muted mt-0.5">색상을 클릭하면 해당 실만 강조됩니다</p>
+        <!-- Inspector -->
+        <div class="card inspector">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span id="coordDisplay" class="coord-pill">X: --, Y: --</span>
+            <span id="cellInfoDisplay" style="color:var(--muted);">격자를 탭하거나 마우스를 올려 좌표를 확인하세요</span>
           </div>
-          <button id="resetSpotlightSideBtn" type="button" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-1 rounded-lg transition">
-            전체 보기
-          </button>
+          <div id="spotlightBanner" class="spotlight-pill hidden">
+            <span id="spotlightBannerText">색상 강조 중</span>
+            <button id="clearSpotlightBtn" type="button">해제</button>
+          </div>
         </div>
 
-        <div id="colorKeyList" class="flex flex-col gap-2">
-          <!-- Populated by JS -->
+        <!-- Canvas Viewport -->
+        <div id="canvasViewport" class="card canvas-viewport">
+          <div class="canvas-center-wrap">
+            <canvas id="patternCanvas" class="touch-none"></canvas>
+          </div>
+        </div>
+
+        <div class="tip-footer">
+          <span>💡 <strong>체크</strong> 모드에서 드래그하면 여러 칸을 한 번에 표시합니다. 스마트폰에서 화면을 옮길 땐 <strong>이동(✋)</strong> 모드나 두 손가락 핀치를 쓰세요.</span>
+          <span>색상표에서 실을 누르면 미완료 칸만 밝게 강조됩니다.</span>
+        </div>
+      </section>
+
+      <!-- Right Sidebar / Bottom Drawer -->
+      <aside class="side-col">
+        <!-- Pattern-Specific Controls (Repeatable Counter & Backstitch Variants) -->
+        <div id="specialControlsCard" class="special-card hidden">
+          <div id="repeatableSection" class="repeat-row hidden">
+            <span style="font-size:13px; font-weight:700; color:#3b1d8a;">🔁 반복 제작 완성 개수</span>
+            <div class="counter-group">
+              <button id="repeatDecBtn" class="counter-btn" type="button">−</button>
+              <span id="repeatCountVal" style="min-width:30px; text-align:center;">0개</span>
+              <button id="repeatIncBtn" class="counter-btn" type="button">+</button>
+            </div>
+          </div>
+
+          <div id="variantSection" class="hidden" style="display:flex; flex-direction:column; gap:8px;">
+            <div style="font-size:12.5px; font-weight:700; color:#3b1d8a;">❄️ 눈송이 표현 방식</div>
+            <div id="variantButtonsWrap" class="variant-grid"></div>
+            <label id="backstitchDoneRow" class="check-row">
+              <span id="backstitchDoneLabel">백스티치 (DMC 550) 완료</span>
+              <input id="backstitchDoneCheckbox" type="checkbox" style="width:16px; height:16px; accent-color:#5c184e;" />
+            </label>
+          </div>
+        </div>
+
+        <!-- DMC Color Key -->
+        <div class="card legend-card">
+          <div id="legendToggleHeader" class="legend-header">
+            <div>
+              <div style="font-size:14px; font-weight:800;">DMC 색상표 · 색상 강조</div>
+              <div style="font-size:11.5px; color:var(--muted);">실을 누르면 남은 칸만 강조됩니다</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px;">
+              <button id="resetSpotlightSideBtn" class="btn btn-sm hidden" type="button" style="background:#fffbeb; border-color:#fcd34d; color:#b45309;">전체 보기</button>
+              <span id="mobileLegendChevron" class="mobile-chevron" style="font-size:13px; color:var(--muted); font-weight:700;">▼</span>
+            </div>
+          </div>
+          <div id="colorKeyList" class="legend-list"></div>
+        </div>
+
+        <!-- Pattern Actions -->
+        <div class="card manage-card">
+          <div style="font-size:13.5px; font-weight:800;">도안 관리</div>
+          <button id="exportPatternJsonBtn" class="btn" type="button">📤 도안 JSON 내보내기</button>
+          <button id="resetProgressBtn" class="btn btn-danger" type="button">체크만 초기화</button>
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- =======================================================================
+       MODAL 1: ADD NEW PATTERN (+ 새 도안 추가)
+       ======================================================================= -->
+  <div id="addPatternModal" class="modal-backdrop">
+    <div class="modal-box">
+      <div class="modal-title">
+        <span>➕ 새 도안 추가</span>
+        <button id="closeAddModalBtn" class="btn btn-sm" type="button">✕</button>
+      </div>
+
+      <div class="seg-group" style="width:100%; margin-bottom:14px;">
+        <button id="addTabBlank" class="seg-btn active" style="flex:1;" type="button">빈 격자 만들기</button>
+        <button id="addTabJson" class="seg-btn" style="flex:1;" type="button">JSON 붙여넣기 / 파일</button>
+      </div>
+
+      <!-- Tab 1: Blank Grid -->
+      <div id="addBlankPane">
+        <div class="form-group">
+          <label for="newTitleInput">도안 이름</label>
+          <input id="newTitleInput" class="form-input" type="text" placeholder="예: 미니 튤립 키링" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newWidthInput">가로 칸 수 (10~80)</label>
+            <input id="newWidthInput" class="form-input" type="number" min="10" max="80" value="30" />
+          </div>
+          <div class="form-group">
+            <label for="newHeightInput">세로 칸 수 (10~80)</label>
+            <input id="newHeightInput" class="form-input" type="number" min="10" max="80" value="30" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="newFabricInput">원단 카운트</label>
+            <input id="newFabricInput" class="form-input" type="text" value="14ct Aida" />
+          </div>
+          <div class="form-group">
+            <label for="newCategoryInput">태그 / 카테고리</label>
+            <input id="newCategoryInput" class="form-input" type="text" placeholder="예: 키링, 꽃" value="커스텀" />
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelAddBlankBtn" class="btn" type="button">취소</button>
+          <button id="createBlankPatternBtn" class="btn btn-accent" type="button">만들고 바로 편집</button>
         </div>
       </div>
 
-      <!-- Data Safety / Backup Card -->
-      <div class="bg-white border border-studio-border rounded-2xl p-4 shadow-sm">
-        <h2 class="text-sm font-bold text-studio-ink mb-2.5">진행 상황 관리</h2>
-        <div class="grid grid-cols-2 gap-2">
-          <button id="exportBtn" type="button"
-            class="px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 transition flex items-center justify-center gap-1.5">
-            <span>💾</span> 백업 저장
-          </button>
-          <button id="importBtn" type="button"
-            class="px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 transition flex items-center justify-center gap-1.5">
-            <span>📂</span> 불러오기
-          </button>
-          <input id="importFileInput" type="file" accept=".json" class="hidden" />
+      <!-- Tab 2: JSON Paste / Upload -->
+      <div id="addJsonPane" class="hidden">
+        <div class="form-group">
+          <label for="jsonPatternTextarea">도안 JSON 붙여넣기</label>
+          <textarea id="jsonPatternTextarea" class="form-textarea" rows="7" placeholder='{"title":"새 도안","width":30,"height":30,"palette":[...],"grid":[...]}'></textarea>
         </div>
-        <button id="resetProgressBtn" type="button"
-          class="mt-2 w-full px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
-          체크 초기화
-        </button>
-      </div>
-    </aside>
-  </main>
-
-  <!-- Custom Confirmation Modal (Never uses window.confirm/alert) -->
-  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
-    <div class="bg-white border border-studio-border rounded-2xl max-w-sm w-full p-5 shadow-xl">
-      <h3 id="modalTitle" class="text-base font-bold text-studio-ink mb-2">체크 기록을 초기화할까요?</h3>
-      <p id="modalMessage" class="text-xs text-studio-muted leading-relaxed mb-5">
-        지금까지 체크한 모든 완료 표시가 지워집니다. 필요하다면 먼저 [백업 저장]으로 파일로 저장해 두세요.
-      </p>
-      <div class="flex items-center justify-end gap-2">
-        <button id="modalCancelBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
-          취소
-        </button>
-        <button id="modalConfirmBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
-          초기화하기
-        </button>
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
+          <button id="uploadPatternJsonBtn" class="btn btn-sm" type="button">📁 JSON 파일 선택</button>
+          <input id="uploadPatternJsonInput" type="file" accept=".json" class="hidden" />
+          <span style="font-size:11.5px; color:var(--muted);">작업 화면에서 내보낸 JSON과 호환됩니다</span>
+        </div>
+        <div class="modal-actions">
+          <button id="cancelAddJsonBtn" class="btn" type="button">취소</button>
+          <button id="importJsonPatternBtn" class="btn btn-accent" type="button">보관함에 추가</button>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast Notification -->
-  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
-    <div id="toastInner" class="bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
-      알림 메시지
+  <!-- =======================================================================
+       MODAL 2: CONFIRMATION (초기화 / 삭제)
+       ======================================================================= -->
+  <div id="confirmModal" class="modal-backdrop">
+    <div class="modal-box" style="max-width:360px;">
+      <div id="confirmTitle" class="modal-title" style="margin-bottom:8px;">확인</div>
+      <div id="confirmMessage" style="font-size:13px; color:var(--muted); line-height:1.5;"></div>
+      <div class="modal-actions">
+        <button id="confirmCancelBtn" class="btn" type="button">취소</button>
+        <button id="confirmOkBtn" class="btn btn-danger" type="button">확인</button>
+      </div>
     </div>
   </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast">알림</div>
 
   <script>
     // =========================================================================
-    // 1. EXACT 50x50 PATTERN DATA & DMC LEGEND
+    // 1. DEFAULT PATTERNS (나중에 새 도안을 코드에 직접 추가할 때 이 배열에 덧붙이세요)
     // =========================================================================
-    const GRID_SIZE = 50;
-    const STORAGE_KEY = 'cat_cross_stitch_50x50_v1';
-
-    const LEGEND = {
-      K: { code: 'K', dmc: 'DMC 310', name: 'Black (검정)', symbol: '●', cellBg: '#1c1c1e', symbolColor: '#ffffff', threadHex: '#1a1a1a' },
-      W: { code: 'W', dmc: 'DMC BLANC', name: 'White (흰색)', symbol: '·', cellBg: '#ffffff', symbolColor: '#333333', threadHex: '#f8f9fa' },
-      D: { code: 'D', dmc: 'DMC 317 (413 대체)', name: 'Dark Gray (어두운 회색)', symbol: 'X', cellBg: '#6c7075', symbolColor: '#ffffff', threadHex: '#666b70' },
-      P: { code: 'P', dmc: 'DMC 762', name: 'Pearl Gray (연회색)', symbol: '△', cellBg: '#e5e7eb', symbolColor: '#222222', threadHex: '#d9dde2' },
-      L: { code: 'L', dmc: 'DMC 415', name: 'Light Gray (밝은 회색)', symbol: '+', cellBg: '#c7ccd1', symbolColor: '#1f2937', threadHex: '#bcc2c8' },
-      N: { code: 'N', dmc: 'DMC 3713', name: 'Pale Pink (연분홍)', symbol: '◆', cellBg: '#f9d6da', symbolColor: '#333333', threadHex: '#f7cfd5' },
-      Y: { code: 'Y', dmc: 'DMC 743', name: 'Yellow (노랑)', symbol: '★', cellBg: '#f6d54a', symbolColor: '#1f2937', threadHex: '#f4cf3e' },
-      S: { code: 'S', dmc: 'DMC 3799', name: 'Charcoal Shadow (그림자)', symbol: '#', cellBg: '#3b3e42', symbolColor: '#ffffff', threadHex: '#34373b' },
-    };
-    const LEGEND_ORDER = ['K', 'W', 'D', 'P', 'L', 'N', 'Y', 'S'];
-
-    const DEFAULT_PATTERN_ROWS = [
-      "..................................................",
-      "..................................................",
-      "..................................................",
-      "..................................................",
-      "..................................................",
-      "..................................................",
-      ".....................K............................",
-      "....................KWK...........................",
-      "...................KPNKK..........................",
-      "...KK.............KKNNNP.DDDDDDKK.................",
-      "...DPKKK..........KNNNNWKPPPPPWPKKK...............",
-      ".....NKKKK.DDDDDDKKNNNNWKKKKKDWPKKKKK.............",
-      ".....NNDKKKDDDDDDKNNNNNWKKKKDWWPPKKKKK............",
-      ".....DNNKKKKKKKKKKNNNNNWKKKDWPPPPPKKKKKK..........",
-      "......PNKKKKKKKKKKNNNNNWKKKDDDDKKKKKKKKKK.........",
-      "......PNKKKKKKKKDDDDNNNWKKKDDDKKKKKKKKKKKK........",
-      ".......KKKKPKKKKDDDDPPPPWKKKKWWKKKKKKKKKKKD.......",
-      "......DDDKWWKKKKDDDDDPLWWWKKKWWWWKKKKKKDDKKD......",
-      "......DDDWWWKKKKKKDDDDWWWWKKKWWWWWKKDDDDKKKK......",
-      ".....DDDDWWWWDDDDDDDKKKDDWDDWWWWWWWKKDDDKKKKD.....",
-      ".....DDWWWWWWWPPDDDDKKKDDWWPWWWWWWWPKDDDKKKKK.....",
-      ".....DPPWWWWWWKKKDDDDDDDWWWPWWWWWWWDDDDKKKKKKD....",
-      ".....DWYKWWWWPKKYDWWWWDWWWWPWWWWWWWWDDDDKKKKKK....",
-      "......WYKPWWWYYYDWWWWWWWWWWPWWWWWWWWPPPDKKKKKK....",
-      "......WWPPWWWNWWWWWWWWWWWLLWWWWWWPPPPWWWWKKKDD....",
-      "......PWWPWWPWWWWWWWWWWWWLLWWWWWWPPPPWWWWWDDDD....",
-      "......PLWPWWPWWWWWLLLWWWLLWWWWWWWPPPPWWWWWPPPD....",
-      ".......PNNNNWWWWWLLWLLLLWWWWWWWWWPWPWWPWWWLPPD....",
-      "........NNNNWWWWWWPWWWWWWWWWWWWWWPWWWWPWWWLPPD....",
-      ".........PPWWWWWWLLLLWWWWWWWWWWWWPWPWWPWWWLLPD....",
-      "..........LWWWWWLWWWLLLLWWWWWWWWWPWWPPPWWWWPKKD...",
-      "..........LLLLLLWWWWWWWWWWWWWWWWWPPPWWPWWWWDKKD...",
-      "..........LWWWWLLPPWWWWWWWWWWWWWPWPWWWPWWWPDKKD...",
-      "..........LWWWWWWWWPWWWWWWPPPPWWPLLPPPWWWPDKKKD...",
-      "..........LWWWWWWWLWWWWWWWPPPWPPPLLLWWWWPDDKKKD...",
-      "..........LWWWWWWWWWPPWWWWPPLLLWWWWWWWWDDDKKKKD...",
-      "..........LWWLLWWWWLLLLLWWWWWPPLWWWWWWDDDKKKKD....",
-      "..........LWWWPLWWWLLLLLWWWWWLLWWWWWWDKKKKKKD.....",
-      "..........LWWWWLLWWLLLLLLLLLLWWWWWWPKKKKKKKD......",
-      "..........DWWWWLLWWLLLLLPLLLWWWWWWDKKKKKKKD.......",
-      ".........DDWWWWWWPPWWWWWWWWWWWWWWDKKKKKKKD........",
-      "........SSSPPWWWWDPWWWWWWWWWWWWWDKKKKKKSS.........",
-      ".........SSDPWWPPDDPWWWWWWWWWPPSSSSSSSS...........",
-      "..........SSPPPDDDDPPWWWWWWPPSSSSSS...............",
-      "............SSSSSSSSSPPPPPPSSSSS..................",
-      "...................SSSSSSSS.......................",
-      "..................................................",
-      "..................................................",
-      "..................................................",
-      ".................................................."
+    /*
+      [새 도안 직접 추가 템플릿]
+      {
+        id: "my-new-pattern",
+        title: "도안 이름",
+        category: "키링",
+        fabric: "14ct Aida",
+        sizeCm: "약 5 × 5 cm",
+        width: 30,
+        height: 30,
+        repeatable: false,
+        palette: [
+          { code: "A", dmc: "310", name: "Black (검정)", hex: "#1a1a1a", symbol: "●", symbolColor: "#ffffff" }
+        ],
+        grid: [
+          "..............................",
+          // height 줄만큼 width 길이의 문자열 ('.'은 빈 칸)
+        ]
+      }
+    */
+    const DEFAULT_PATTERNS = [
+      {
+        id: "cat",
+        title: "식빵 굽는 젖소 고양이",
+        category: "동물 · 액자",
+        fabric: "14ct Aida",
+        sizeCm: "약 9.1 × 9.1 cm",
+        width: 50,
+        height: 50,
+        repeatable: false,
+        palette: [
+          { code: "K", dmc: "310", name: "Black (검정)", hex: "#1a1a1a", symbol: "●", symbolColor: "#ffffff" },
+          { code: "W", dmc: "BLANC", name: "White (흰색)", hex: "#ffffff", symbol: "·", symbolColor: "#1a1a1a" },
+          { code: "D", dmc: "317", name: "Dark Gray (어두운 회색 · 413 대체)", hex: "#6c6c70", symbol: "X", symbolColor: "#ffffff" },
+          { code: "P", dmc: "762", name: "Pearl Gray (연회색)", hex: "#dfe2e6", symbol: "△", symbolColor: "#1a1a1a" },
+          { code: "L", dmc: "415", name: "Light Gray (밝은 회색)", hex: "#b9bec5", symbol: "+", symbolColor: "#1a1a1a" },
+          { code: "N", dmc: "3713", name: "Pale Pink (연분홍)", hex: "#f6ccd2", symbol: "◆", symbolColor: "#1a1a1a" },
+          { code: "Y", dmc: "743", name: "Yellow (노랑)", hex: "#f2ca38", symbol: "★", symbolColor: "#1a1a1a" },
+          { code: "S", dmc: "3799", name: "Charcoal Shadow (그림자)", hex: "#383a3f", symbol: "#", symbolColor: "#ffffff" }
+        ],
+        grid: [
+          "..................................................",
+          "..................................................",
+          "..................................................",
+          "..................................................",
+          "..................................................",
+          "..................................................",
+          ".....................K............................",
+          "....................KWK...........................",
+          "...................KPNKK..........................",
+          "...KK.............KKNNNP.DDDDDDKK.................",
+          "...DPKKK..........KNNNNWKPPPPPWPKKK...............",
+          ".....NKKKK.DDDDDDKKNNNNWKKKKKDWPKKKKK.............",
+          ".....NNDKKKDDDDDDKNNNNNWKKKKDWWPPKKKKK............",
+          ".....DNNKKKKKKKKKKNNNNNWKKKDWPPPPPKKKKKK..........",
+          "......PNKKKKKKKKKKNNNNNWKKKDDDDKKKKKKKKKK.........",
+          "......PNKKKKKKKKDDDDNNNWKKKDDDKKKKKKKKKKKK........",
+          ".......KKKKPKKKKDDDDPPPPWKKKKWWKKKKKKKKKKKD.......",
+          "......DDDKWWKKKKDDDDDPLWWWKKKWWWWKKKKKKDDKKD......",
+          "......DDDWWWKKKKKKDDDDWWWWKKKWWWWWKKDDDDKKKK......",
+          ".....DDDDWWWWDDDDDDDKKKDDWDDWWWWWWWKKDDDKKKKD.....",
+          ".....DDWWWWWWWPPDDDDKKKDDWWPWWWWWWWPKDDDKKKKK.....",
+          ".....DPPWWWWWWKKKDDDDDDDWWWPWWWWWWWDDDDKKKKKKD....",
+          ".....DWYKWWWWPKKYDWWWWDWWWWPWWWWWWWWDDDDKKKKKK....",
+          "......WYKPWWWYYYDWWWWWWWWWWPWWWWWWWWPPPDKKKKKK....",
+          "......WWPPWWWNWWWWWWWWWWWLLWWWWWWPPPPWWWWKKKDD....",
+          "......PWWPWWPWWWWWWWWWWWWLLWWWWWWPPPPWWWWWDDDD....",
+          "......PLWPWWPWWWWWLLLWWWLLWWWWWWWPPPPWWWWWPPPD....",
+          ".......PNNNNWWWWWLLWLLLLWWWWWWWWWPWPWWPWWWLPPD....",
+          "........NNNNWWWWWWPWWWWWWWWWWWWWWPWWWWPWWWLPPD....",
+          ".........PPWWWWWWLLLLWWWWWWWWWWWWPWPWWPWWWLLPD....",
+          "..........LWWWWWLWWWLLLLWWWWWWWWWPWWPPPWWWWPKKD...",
+          "..........LLLLLLWWWWWWWWWWWWWWWWWPPPWWPWWWWDKKD...",
+          "..........LWWWWLLPPWWWWWWWWWWWWWPWPWWWPWWWPDKKD...",
+          "..........LWWWWWWWWPWWWWWWPPPPWWPLLPPPWWWPDKKKD...",
+          "..........LWWWWWWWLWWWWWWWPPPWPPPLLLWWWWPDDKKKD...",
+          "..........LWWWWWWWWWPPWWWWPPLLLWWWWWWWWDDDKKKKD...",
+          "..........LWWLLWWWWLLLLLWWWWWPPLWWWWWWDDDKKKKD....",
+          "..........LWWWPLWWWLLLLLWWWWWLLWWWWWWDKKKKKKD.....",
+          "..........LWWWWLLWWLLLLLLLLLLWWWWWWPKKKKKKKD......",
+          "..........DWWWWLLWWLLLLLPLLLWWWWWWDKKKKKKKD.......",
+          ".........DDWWWWWWPPWWWWWWWWWWWWWWDKKKKKKKD........",
+          "........SSSPPWWWWDPWWWWWWWWWWWWWDKKKKKKSS.........",
+          ".........SSDPWWPPDDPWWWWWWWWWPPSSSSSSSS...........",
+          "..........SSPPPDDDDPPWWWWWWPPSSSSSS...............",
+          "............SSSSSSSSSPPPPPPSSSSS..................",
+          "...................SSSSSSSS.......................",
+          "..................................................",
+          "..................................................",
+          "..................................................",
+          ".................................................."
+        ]
+      },
+      {
+        id: "emblem",
+        title: "오로라 행성 엠블럼",
+        category: "키링 · 미니",
+        fabric: "14ct/16ct Aida",
+        sizeCm: "약 5 × 5 cm",
+        width: 30,
+        height: 30,
+        repeatable: true,
+        palette: [
+          { code: "V", dmc: "550", name: "Deep Violet (진보라)", hex: "#5c184e", symbol: "●", symbolColor: "#ffffff" },
+          { code: "M", dmc: "209", name: "Medium Purple (보라)", hex: "#a47ab8", symbol: "△", symbolColor: "#1f1230" },
+          { code: "A", dmc: "210", name: "Lavender (라벤더)", hex: "#c4a4d8", symbol: "X", symbolColor: "#1f1230" },
+          { code: "S", dmc: "211", name: "Soft Lilac (연라벤더)", hex: "#dec8eb", symbol: "+", symbolColor: "#1f1230" },
+          { code: "O", dmc: "153", name: "Pale Orchid (연보라)", hex: "#ebd7f2", symbol: "◇", symbolColor: "#1f1230" },
+          { code: "W", dmc: "3865", name: "White (흰색)", hex: "#ffffff", symbol: "★", symbolColor: "#2a1a40" }
+        ],
+        grid: [
+          "..............................",
+          "..............................",
+          "...........VVVVVVVM...........",
+          "........VVV......MMV..........",
+          "......VV....O...MMASV.........",
+          ".....V..O...W...MMASSV........",
+          "....V..OMO..W..MMAASSSV.......",
+          "...V....O...W.MMAAASSSOV......",
+          "...V.......MWMMAAASSSOOOV.....",
+          "..V.....MMMWWMMAAASSSOOV......",
+          "..V...MMAAWWWWAAASSSOO.V......",
+          "..V..MAASSWWWWWWSSOO...V.MM...",
+          "..V.MAASSSWWWWSSOO....VVMMMV..",
+          "..V.MAASS..WW..O.....M........",
+          "..V.MAAS...WW.......MA........",
+          "..V..MAS...W.......MAA........",
+          "..V...MA...W.....MMAAS........",
+          "..V....M........MMAASS........",
+          "...V...........MMAAASS.....V..",
+          "...V.........MMAAASSS.....V...",
+          "..MV.......MMAAASSS..O....V...",
+          ".MMV.....MMAAASSS...OMO..V....",
+          ".MVV...MMAAASSS......O..V.....",
+          "..VVVMMAAASSS..MMM.....V......",
+          "....VVVVV....MMAAAM...V.......",
+          "......VV...MMAASSSAMVV........",
+          "........VVV.MAAAAAMV..........",
+          "...........VVVVVVVV...........",
+          "..............................",
+          ".............................."
+        ],
+        backstitchVariants: {
+          defaultVariant: "backstitch",
+          options: [
+            { id: "backstitch", label: "백스티치 (추천)" },
+            { id: "full", label: "단순 온땀 (3×3)" }
+          ],
+          backstitchColor: "#5c184e",
+          backstitchLabel: "DMC 550 눈송이 백스티치 (1~2가닥) 완료",
+          // Crisp 8-arm snowflake snapped to exact integer grid corners centered at (26, 16)
+          backstitchLines: [
+            [26, 14, 26, 18],
+            [24, 16, 28, 16],
+            [24, 14, 28, 18],
+            [28, 14, 24, 18],
+            [25, 14, 26, 15], [27, 14, 26, 15],
+            [25, 18, 26, 17], [27, 18, 26, 17],
+            [24, 15, 25, 16], [24, 17, 25, 16],
+            [28, 15, 27, 16], [28, 17, 27, 16]
+          ],
+          // 3x3 full-stitch snowflake centered at (25, 16)
+          fullStitchCells: [
+            { x: 24, y: 15, c: "V" }, { x: 25, y: 15, c: "V" }, { x: 26, y: 15, c: "V" },
+            { x: 24, y: 16, c: "V" }, { x: 25, y: 16, c: "V" }, { x: 26, y: 16, c: "V" },
+            { x: 24, y: 17, c: "V" }, { x: 25, y: 17, c: "V" }, { x: 26, y: 17, c: "V" }
+          ]
+        }
+      }
     ];
 
     // =========================================================================
-    // 2. APPLICATION STATE
+    // 2. APPLICATION STATE & STORAGE (crossStitchLibrary_v1)
     // =========================================================================
-    let patternGrid = DEFAULT_PATTERN_ROWS.map(row => row.split(''));
-    let completedSet = new Set(); // stores "x,y" (0-based)
-    let undoStack = [];
-    const MAX_UNDO = 40;
+    const STORAGE_KEY = "crossStitchLibrary_v1";
+    const LEGACY_KEYS = ["cross_stitch_multi_v2", "cat_cross_stitch_50x50_v1"];
 
-    let interactionMode = 'check'; // 'check' | 'pan' | 'edit'
-    let viewMode = 'color';        // 'color' | 'bw' | 'preview'
-    let spotlightColor = null;     // null or legend code ('K', 'W', ...)
+    let customPatterns = []; // User-added patterns
+    let progressMap = {};    // { [patternId]: { completed: string[], editedGrid?: string[], variant?: string, backstitchDone?: boolean, completedCount?: number } }
+
+    let currentView = "library"; // "library" | "tracker"
+    let activePatternId = null;
+    let libFilter = "all";       // "all" | "progress" | "done"
+    let libSearch = "";
+
+    // Tracker runtime state
+    let interactionMode = "check"; // "check" | "pan" | "edit"
+    let viewMode = "color";        // "color" | "bw" | "preview"
     let dimCompleted = false;
-    let editBrush = 'K';           // legend code or '.' for eraser
-    let zoomPercent = 110;         // 60 ~ 260
+    let zoomPercent = 110;
+    let spotlightCode = null;
+    let editBrush = ".";
+    let undoStack = [];
 
-    let hoveredCell = null;        // { x, y }
+    let hoveredCell = null;
     let isPointerDown = false;
-    let dragAction = null;         // 'mark' | 'unmark' | 'paint'
+    let dragAction = null;
     let dragSnapshotTaken = false;
     let lastDraggedKey = null;
-
-    // Panning state for desktop drag in Pan mode
     let isPanning = false;
     let panStart = { x: 0, y: 0, scrollLeft: 0, scrollTop: 0 };
 
-    // DOM references
-    const canvas = document.getElementById('patternCanvas');
-    const ctx = canvas.getContext('2d');
-    const canvasViewport = document.getElementById('canvasViewport');
-    const zoomSlider = document.getElementById('zoomSlider');
-    const zoomLabel = document.getElementById('zoomLabel');
-    const coordDisplay = document.getElementById('coordDisplay');
-    const cellInfoDisplay = document.getElementById('cellInfoDisplay');
-    const colorKeyList = document.getElementById('colorKeyList');
-    const undoBtn = document.getElementById('undoBtn');
-    const saveStatusBadge = document.getElementById('saveStatusBadge');
+    // Pinch-to-zoom state
+    let activePointers = new Map();
+    let pinchStartDist = 0;
+    let pinchStartZoom = 110;
 
-    // =========================================================================
-    // 3. PERSISTENCE & UNDO
-    // =========================================================================
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.completed)) {
-          completedSet = new Set(parsed.completed);
-        }
-        if (Array.isArray(parsed.patternRows) && parsed.patternRows.length === GRID_SIZE) {
-          patternGrid = parsed.patternRows.map(r => r.split(''));
-        }
-      } catch (err) {
-        console.warn('저장된 데이터를 불러오는 중 오류가 발생했습니다:', err);
-      }
+    // Confirm modal callback
+    let pendingConfirmAction = null;
+
+    // DOM refs
+    const libraryView = document.getElementById("libraryView");
+    const trackerView = document.getElementById("trackerView");
+    const patternListGrid = document.getElementById("patternListGrid");
+    const canvas = document.getElementById("patternCanvas");
+    const ctx = canvas.getContext("2d");
+    const canvasViewport = document.getElementById("canvasViewport");
+    const saveStatusBadge = document.getElementById("saveStatusBadge");
+
+    function getAllPatterns() {
+      return [...DEFAULT_PATTERNS, ...customPatterns];
     }
 
-    function saveState() {
-      try {
-        const payload = {
-          version: 1,
-          updatedAt: new Date().toISOString(),
-          completed: Array.from(completedSet),
-          patternRows: patternGrid.map(r => r.join('')),
+    function getPatternById(id) {
+      return getAllPatterns().find(p => p.id === id) || null;
+    }
+
+    function isCustomPattern(id) {
+      return customPatterns.some(p => p.id === id);
+    }
+
+    function getOrCreateProgress(pattern) {
+      if (!progressMap[pattern.id]) {
+        progressMap[pattern.id] = {
+          completed: [],
+          editedGrid: null,
+          variant: pattern.backstitchVariants ? pattern.backstitchVariants.defaultVariant : null,
+          backstitchDone: false,
+          completedCount: 0
         };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        flashSaveIndicator();
+      }
+      return progressMap[pattern.id];
+    }
+
+    function getEffectiveGrid(pattern) {
+      const prog = getOrCreateProgress(pattern);
+      const base = (prog.editedGrid && prog.editedGrid.length === pattern.height)
+        ? prog.editedGrid
+        : pattern.grid;
+      const grid = base.map(r => r.split(""));
+
+      // Apply full-stitch variant cells if selected and not already overridden
+      if (pattern.backstitchVariants && prog.variant === "full") {
+        pattern.backstitchVariants.fullStitchCells.forEach(({ x, y, c }) => {
+          if (y >= 0 && y < pattern.height && x >= 0 && x < pattern.width && grid[y][x] === ".") {
+            grid[y][x] = c;
+          }
+        });
+      }
+      return grid;
+    }
+
+    function getPaletteMap(pattern) {
+      const map = {};
+      pattern.palette.forEach(item => { map[item.code] = item; });
+      return map;
+    }
+
+    function calcPatternStats(pattern) {
+      const prog = getOrCreateProgress(pattern);
+      const doneSet = new Set(prog.completed);
+      const grid = getEffectiveGrid(pattern);
+      const palMap = getPaletteMap(pattern);
+
+      let total = 0, done = 0;
+      const byColorTotal = {};
+      const byColorDone = {};
+      pattern.palette.forEach(p => { byColorTotal[p.code] = 0; byColorDone[p.code] = 0; });
+
+      for (let y = 0; y < pattern.height; y++) {
+        for (let x = 0; x < pattern.width; x++) {
+          const code = grid[y][x];
+          if (code === "." || !palMap[code]) continue;
+          total++;
+          byColorTotal[code]++;
+          if (doneSet.has(`${x},${y}`)) {
+            done++;
+            byColorDone[code]++;
+          }
+        }
+      }
+      const pct = total > 0 ? (done / total) * 100 : 0;
+      return { total, done, pct, byColorTotal, byColorDone };
+    }
+
+    // =========================================================================
+    // 3. PERSISTENCE & LEGACY MIGRATION
+    // =========================================================================
+    function loadStore() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed.customPatterns)) customPatterns = parsed.customPatterns;
+          if (parsed.progressMap && typeof parsed.progressMap === "object") progressMap = parsed.progressMap;
+          return;
+        }
+
+        // Graceful migration from earlier versions
+        const rawV2 = localStorage.getItem("cross_stitch_multi_v2");
+        if (rawV2) {
+          const v2 = JSON.parse(rawV2);
+          if (v2.patterns) {
+            if (v2.patterns.cat) {
+              progressMap.cat = {
+                completed: Array.isArray(v2.patterns.cat.completed) ? v2.patterns.cat.completed : [],
+                editedGrid: Array.isArray(v2.patterns.cat.patternRows) ? v2.patterns.cat.patternRows : null,
+                variant: null,
+                backstitchDone: false,
+                completedCount: 0
+              };
+            }
+            if (v2.patterns.emblem) {
+              progressMap.emblem = {
+                completed: Array.isArray(v2.patterns.emblem.completed) ? v2.patterns.emblem.completed : [],
+                editedGrid: Array.isArray(v2.patterns.emblem.patternRows) ? v2.patterns.emblem.patternRows : null,
+                variant: v2.patterns.emblem.snowflakeMode || "backstitch",
+                backstitchDone: Boolean(v2.patterns.emblem.backstitchDone),
+                completedCount: Number(v2.patterns.emblem.completedCount) || 0
+              };
+            }
+          }
+          saveStore();
+          return;
+        }
+
+        const rawV1 = localStorage.getItem("cat_cross_stitch_50x50_v1");
+        if (rawV1) {
+          const v1 = JSON.parse(rawV1);
+          progressMap.cat = {
+            completed: Array.isArray(v1.completed) ? v1.completed : [],
+            editedGrid: Array.isArray(v1.patternRows) ? v1.patternRows : null,
+            variant: null,
+            backstitchDone: false,
+            completedCount: 0
+          };
+          saveStore();
+        }
       } catch (err) {
-        console.warn('저장 실패:', err);
+        console.warn("로컬 저장소 로드 오류:", err);
       }
     }
 
     let saveTimer = null;
-    function flashSaveIndicator() {
-      saveStatusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 저장 중...';
-      clearTimeout(saveTimer);
-      saveTimer = setTimeout(() => {
-        saveStatusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 자동 저장됨';
-      }, 350);
-    }
-
-    function pushUndoSnapshot() {
-      undoStack.push({
-        completed: Array.from(completedSet),
-        patternRows: patternGrid.map(r => r.join('')),
-      });
-      if (undoStack.length > MAX_UNDO) {
-        undoStack.shift();
+    function saveStore() {
+      try {
+        const payload = {
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          customPatterns,
+          progressMap
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        if (saveStatusBadge) {
+          saveStatusBadge.innerHTML = '<span class="save-dot" style="background:#f59e0b;"></span> 저장 중...';
+          clearTimeout(saveTimer);
+          saveTimer = setTimeout(() => {
+            saveStatusBadge.innerHTML = '<span class="save-dot"></span> 자동 저장됨';
+          }, 300);
+        }
+      } catch (err) {
+        console.warn("저장 오류:", err);
       }
-      updateUndoButton();
-    }
-
-    function performUndo() {
-      if (undoStack.length === 0) return;
-      const snap = undoStack.pop();
-      completedSet = new Set(snap.completed);
-      patternGrid = snap.patternRows.map(r => r.split(''));
-      updateUndoButton();
-      saveState();
-      updateStatsAndLegend();
-      renderCanvas();
-      showToast('이전 작업으로 되돌렸습니다.');
-    }
-
-    function updateUndoButton() {
-      undoBtn.disabled = undoStack.length === 0;
     }
 
     // =========================================================================
-    // 4. CANVAS METRICS & CRISP HiDPI RENDERING
+    // 4. VIEW 1: LIBRARY RENDERING & MINI PREVIEW CANVAS
     // =========================================================================
-    function getMetrics() {
-      const baseCell = 15; // px at 100%
-      const cellSize = Math.max(8, Math.round(baseCell * (zoomPercent / 100)));
-      const margin = Math.max(26, Math.round(cellSize * 1.7));
-      const gridPx = cellSize * GRID_SIZE;
-      const totalPx = gridPx + margin * 2;
-      return { cellSize, margin, gridPx, totalPx };
+    function renderMiniPreview(miniCanvas, pattern) {
+      const dpr = window.devicePixelRatio || 1;
+      const box = 96;
+      miniCanvas.width = box * dpr;
+      miniCanvas.height = box * dpr;
+      miniCanvas.style.width = box + "px";
+      miniCanvas.style.height = box + "px";
+
+      const mctx = miniCanvas.getContext("2d");
+      mctx.scale(dpr, dpr);
+      mctx.fillStyle = "#f7f4ee";
+      mctx.fillRect(0, 0, box, box);
+
+      const grid = getEffectiveGrid(pattern);
+      const palMap = getPaletteMap(pattern);
+      const prog = getOrCreateProgress(pattern);
+
+      const pad = 4;
+      const cell = Math.min((box - pad * 2) / pattern.width, (box - pad * 2) / pattern.height);
+      const offX = (box - cell * pattern.width) / 2;
+      const offY = (box - cell * pattern.height) / 2;
+
+      for (let y = 0; y < pattern.height; y++) {
+        for (let x = 0; x < pattern.width; x++) {
+          const code = grid[y][x];
+          if (code === "." || !palMap[code]) continue;
+          mctx.fillStyle = palMap[code].hex;
+          mctx.fillRect(offX + x * cell, offY + y * cell, Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+
+      if (pattern.backstitchVariants && prog.variant === "backstitch") {
+        mctx.strokeStyle = pattern.backstitchVariants.backstitchColor || "#5c184e";
+        mctx.lineWidth = Math.max(1.2, cell * 0.45);
+        mctx.lineCap = "round";
+        mctx.beginPath();
+        pattern.backstitchVariants.backstitchLines.forEach(([x1, y1, x2, y2]) => {
+          mctx.moveTo(offX + x1 * cell, offY + y1 * cell);
+          mctx.lineTo(offX + x2 * cell, offY + y2 * cell);
+        });
+        mctx.stroke();
+      }
+    }
+
+    function renderLibrary() {
+      const all = getAllPatterns();
+      let inProgressCount = 0;
+      let totalCompletedCount = 0;
+
+      const enriched = all.map(p => {
+        const stats = calcPatternStats(p);
+        const prog = getOrCreateProgress(p);
+        const isDone = stats.total > 0 && stats.done >= stats.total;
+        if (stats.done > 0 && !isDone) inProgressCount++;
+        totalCompletedCount += (prog.completedCount || 0) + (isDone && !p.repeatable ? 1 : 0);
+        return { pattern: p, stats, prog, isDone };
+      });
+
+      document.getElementById("sumTotalPatterns").textContent = all.length;
+      document.getElementById("sumInProgress").textContent = inProgressCount;
+      document.getElementById("sumCompletedCount").textContent = totalCompletedCount;
+
+      const q = libSearch.trim().toLowerCase();
+      const filtered = enriched.filter(({ pattern, stats, prog, isDone }) => {
+        if (libFilter === "progress" && !(stats.done > 0 && !isDone)) return false;
+        if (libFilter === "done" && !(isDone || (prog.completedCount || 0) > 0)) return false;
+        if (q) {
+          const hay = `${pattern.title} ${pattern.category || ""} ${pattern.fabric || ""}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      patternListGrid.innerHTML = "";
+      document.getElementById("libEmptyState").classList.toggle("hidden", filtered.length > 0);
+
+      filtered.forEach(({ pattern, stats, prog, isDone }) => {
+        const card = document.createElement("div");
+        card.className = "pattern-card";
+        card.onclick = () => openTracker(pattern.id);
+
+        const thumbWrap = document.createElement("div");
+        thumbWrap.className = "pattern-thumb-wrap";
+        const miniCanvas = document.createElement("canvas");
+        miniCanvas.className = "pattern-thumb-canvas";
+        thumbWrap.appendChild(miniCanvas);
+
+        const badgeHtml = pattern.repeatable
+          ? `<span class="badge-repeat">완성 ${prog.completedCount || 0}회</span>`
+          : (isDone ? `<span class="badge-complete">완성됨</span>` : "");
+
+        const body = document.createElement("div");
+        body.className = "pattern-card-body";
+        body.innerHTML = `
+          <div class="pattern-card-head">
+            <h3 class="pattern-card-title">${escapeHtml(pattern.title)}</h3>
+            ${badgeHtml}
+          </div>
+          <div class="tag-row">
+            <span class="tag-chip">${pattern.width}×${pattern.height}</span>
+            <span class="tag-chip">${escapeHtml(pattern.fabric || "14ct")} · ${escapeHtml(pattern.sizeCm || "")}</span>
+            <span class="tag-chip">${pattern.palette.length}색</span>
+          </div>
+          <div class="card-progress-meta">
+            <span>${stats.done.toLocaleString()} / ${stats.total.toLocaleString()}코</span>
+            <strong>${stats.pct.toFixed(0)}%</strong>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${stats.pct.toFixed(1)}%"></div>
+          </div>
+        `;
+
+        card.appendChild(thumbWrap);
+        card.appendChild(body);
+
+        if (isCustomPattern(pattern.id)) {
+          const delBtn = document.createElement("button");
+          delBtn.type = "button";
+          delBtn.className = "card-delete-btn";
+          delBtn.textContent = "삭제";
+          delBtn.onclick = (e) => {
+            e.stopPropagation();
+            openConfirm(
+              `[${pattern.title}] 도안을 삭제할까요?`,
+              "커스텀 도안과 체크 기록이 보관함에서 영구적으로 삭제됩니다.",
+              "삭제하기",
+              () => {
+                customPatterns = customPatterns.filter(p => p.id !== pattern.id);
+                delete progressMap[pattern.id];
+                saveStore();
+                renderLibrary();
+                showToast("도안이 삭제되었습니다.");
+              }
+            );
+          };
+          card.appendChild(delBtn);
+        }
+
+        patternListGrid.appendChild(card);
+        renderMiniPreview(miniCanvas, pattern);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[s]));
+    }
+
+    // =========================================================================
+    // 5. NAVIGATION (LIBRARY <-> TRACKER)
+    // =========================================================================
+    function openLibrary() {
+      currentView = "library";
+      trackerView.classList.add("hidden");
+      libraryView.classList.remove("hidden");
+      renderLibrary();
+      window.scrollTo(0, 0);
+    }
+
+    function openTracker(patternId, startInEditMode = false) {
+      const pattern = getPatternById(patternId);
+      if (!pattern) return;
+
+      activePatternId = patternId;
+      currentView = "tracker";
+      spotlightCode = null;
+      undoStack = [];
+      hoveredCell = null;
+      editBrush = pattern.palette[0] ? pattern.palette[0].code : ".";
+
+      libraryView.classList.add("hidden");
+      trackerView.classList.remove("hidden");
+
+      setInteractionMode(startInEditMode ? "edit" : "check");
+      populateQuickSelect();
+      updateTrackerUI();
+      fitZoomToViewport();
+      window.scrollTo(0, 0);
+    }
+
+    function populateQuickSelect() {
+      const sel = document.getElementById("quickPatternSelect");
+      sel.innerHTML = "";
+      getAllPatterns().forEach(p => {
+        const opt = document.createElement("option");
+        opt.value = p.id;
+        opt.textContent = `${p.title} (${p.width}×${p.height})`;
+        if (p.id === activePatternId) opt.selected = true;
+        sel.appendChild(opt);
+      });
+    }
+
+    // =========================================================================
+    // 6. VIEW 2: TRACKER CANVAS RENDERER (HiDPI CRISP)
+    // =========================================================================
+    function getMetrics(pattern) {
+      const maxDim = Math.max(pattern.width, pattern.height);
+      const baseCell = maxDim <= 32 ? 22 : (maxDim <= 52 ? 15 : 12);
+      const cellSize = Math.max(9, Math.round(baseCell * (zoomPercent / 100)));
+      const margin = Math.max(26, Math.round(cellSize * 1.55));
+      const gridW = cellSize * pattern.width;
+      const gridH = cellSize * pattern.height;
+      return { cellSize, margin, gridW, gridH, totalW: gridW + margin * 2, totalH: gridH + margin * 2 };
     }
 
     function renderCanvas() {
-      const { cellSize, margin, gridPx, totalPx } = getMetrics();
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+
+      const prog = getOrCreateProgress(pattern);
+      const doneSet = new Set(prog.completed);
+      const grid = getEffectiveGrid(pattern);
+      const palMap = getPaletteMap(pattern);
+      const { cellSize, margin, gridW, gridH, totalW, totalH } = getMetrics(pattern);
       const dpr = window.devicePixelRatio || 1;
 
-      if (canvas.width !== totalPx * dpr || canvas.height !== totalPx * dpr) {
-        canvas.width = totalPx * dpr;
-        canvas.height = totalPx * dpr;
-        canvas.style.width = totalPx + 'px';
-        canvas.style.height = totalPx + 'px';
+      if (canvas.width !== totalW * dpr || canvas.height !== totalH * dpr) {
+        canvas.width = totalW * dpr;
+        canvas.height = totalH * dpr;
+        canvas.style.width = totalW + "px";
+        canvas.style.height = totalH + "px";
       }
 
       ctx.save();
       ctx.scale(dpr, dpr);
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, totalW, totalH);
 
-      // Clear background
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(0, 0, totalPx, totalPx);
+      const fontSize = Math.max(8, Math.floor(cellSize * 0.62));
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
 
-      // Draw cells
-      const fontSize = Math.max(8, Math.floor(cellSize * 0.64));
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-
-      for (let y = 0; y < GRID_SIZE; y++) {
-        for (let x = 0; x < GRID_SIZE; x++) {
-          const code = patternGrid[y][x];
+      for (let y = 0; y < pattern.height; y++) {
+        for (let x = 0; x < pattern.width; x++) {
+          const code = grid[y][x];
           const px = margin + x * cellSize;
           const py = margin + y * cellSize;
           const key = `${x},${y}`;
-          const isDone = completedSet.has(key);
+          const isDone = doneSet.has(key);
 
-          if (code === '.') {
-            // Empty background cell
-            if (viewMode === 'preview') {
-              ctx.fillStyle = '#f5f2eb';
+          if (code === "." || !palMap[code]) {
+            if (viewMode === "preview") {
+              ctx.fillStyle = "#f5f2eb";
               ctx.fillRect(px, py, cellSize, cellSize);
             }
             continue;
           }
 
-          const info = LEGEND[code];
-          if (!info) continue;
-
-          const isSpotlit = spotlightColor === null || spotlightColor === code;
-          let cellAlpha = 1;
-          if (!isSpotlit) {
-            cellAlpha = 0.18;
-          } else if (isDone && dimCompleted) {
-            cellAlpha = 0.28;
-          }
+          const info = palMap[code];
+          const isSpotlit = spotlightCode === null || spotlightCode === code;
+          let alpha = 1;
+          if (!isSpotlit) alpha = 0.16;
+          else if (isDone && dimCompleted) alpha = 0.28;
 
           ctx.save();
-          ctx.globalAlpha = cellAlpha;
+          ctx.globalAlpha = alpha;
 
-          if (viewMode === 'preview') {
-            // Aida fabric subtle background + tiny X-stitch thread texture
-            ctx.fillStyle = '#f5f2eb';
+          if (viewMode === "preview") {
+            ctx.fillStyle = "#f5f2eb";
             ctx.fillRect(px, py, cellSize, cellSize);
 
             const pad = Math.max(1.2, cellSize * 0.14);
             const lw = Math.max(1.8, cellSize * 0.24);
-            ctx.lineCap = 'round';
+            ctx.lineCap = "round";
 
-            // Subtle shadow under thread
-            ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+            ctx.strokeStyle = "rgba(0,0,0,0.16)";
             ctx.lineWidth = lw + 0.6;
             ctx.beginPath();
             ctx.moveTo(px + pad, py + pad + 0.6);
@@ -548,8 +2033,7 @@
             ctx.lineTo(px + pad, py + cellSize - pad + 0.6);
             ctx.stroke();
 
-            // Main thread X
-            ctx.strokeStyle = info.threadHex;
+            ctx.strokeStyle = info.hex;
             ctx.lineWidth = lw;
             ctx.beginPath();
             ctx.moveTo(px + pad, py + pad);
@@ -558,28 +2042,23 @@
             ctx.lineTo(px + pad, py + cellSize - pad);
             ctx.stroke();
           } else {
-            // Color+Symbol OR B&W Symbol mode
-            ctx.fillStyle = viewMode === 'bw' ? '#ffffff' : info.cellBg;
+            ctx.fillStyle = viewMode === "bw" ? "#ffffff" : info.hex;
             ctx.fillRect(px, py, cellSize, cellSize);
-
-            // Crisp symbol
-            ctx.fillStyle = viewMode === 'bw' ? '#111827' : info.symbolColor;
+            ctx.fillStyle = viewMode === "bw" ? "#18181b" : (info.symbolColor || "#18181b");
             drawCrispSymbol(ctx, info.symbol, px, py, cellSize, fontSize);
           }
 
           ctx.restore();
 
-          // Completed stitch overlay (unmistakable mint tint + diagonal check)
           if (isDone) {
             ctx.save();
-            ctx.fillStyle = dimCompleted ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.36)';
+            ctx.fillStyle = dimCompleted ? "rgba(16, 185, 129, 0.20)" : "rgba(16, 185, 129, 0.34)";
             ctx.fillRect(px, py, cellSize, cellSize);
 
-            // Subtle diagonal check stroke
-            ctx.strokeStyle = 'rgba(5, 150, 105, 0.85)';
-            ctx.lineWidth = Math.max(1.2, cellSize * 0.11);
-            ctx.lineCap = 'round';
-            ctx.lineJoin = 'round';
+            ctx.strokeStyle = "rgba(5, 150, 105, 0.92)";
+            ctx.lineWidth = Math.max(1.3, cellSize * 0.11);
+            ctx.lineCap = "round";
+            ctx.lineJoin = "round";
             ctx.beginPath();
             ctx.moveTo(px + cellSize * 0.22, py + cellSize * 0.54);
             ctx.lineTo(px + cellSize * 0.43, py + cellSize * 0.74);
@@ -588,86 +2067,136 @@
             ctx.restore();
           }
 
-          // Spotlight highlight outline for uncompleted target cells
-          if (spotlightColor !== null && spotlightColor === code && !isDone) {
+          if (spotlightCode !== null && spotlightCode === code && !isDone) {
             ctx.save();
-            ctx.strokeStyle = '#f59e0b';
-            ctx.lineWidth = Math.max(1.8, cellSize * 0.14);
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = Math.max(1.8, cellSize * 0.13);
             ctx.strokeRect(px + 1, py + 1, cellSize - 2, cellSize - 2);
             ctx.restore();
           }
         }
       }
 
-      // Draw Grid Lines
-      if (viewMode !== 'preview') {
-        // Minor 1x1 lines
-        ctx.strokeStyle = '#d6d3cd';
+      const cxGrid = Math.floor(pattern.width / 2);
+      const cyGrid = Math.floor(pattern.height / 2);
+
+      // Grid lines
+      if (viewMode !== "preview") {
+        // Minor 1x1
+        ctx.strokeStyle = "#ddd8d0";
         ctx.lineWidth = 0.75;
         ctx.beginPath();
-        for (let i = 0; i <= GRID_SIZE; i++) {
-          if (i % 10 === 0 || i === 25) continue;
-          const pos = margin + i * cellSize + 0.5;
-          ctx.moveTo(pos, margin);
-          ctx.lineTo(pos, margin + gridPx);
-          ctx.moveTo(margin, pos);
-          ctx.lineTo(margin + gridPx, pos);
+        for (let x = 0; x <= pattern.width; x++) {
+          if (x % 5 === 0 || x === cxGrid) continue;
+          const pos = margin + x * cellSize + 0.5;
+          ctx.moveTo(pos, margin); ctx.lineTo(pos, margin + gridH);
+        }
+        for (let y = 0; y <= pattern.height; y++) {
+          if (y % 5 === 0 || y === cyGrid) continue;
+          const pos = margin + y * cellSize + 0.5;
+          ctx.moveTo(margin, pos); ctx.lineTo(margin + gridW, pos);
         }
         ctx.stroke();
 
-        // Major 10x10 lines
-        ctx.strokeStyle = '#57534e';
-        ctx.lineWidth = 1.4;
+        // Medium 5x5
+        ctx.strokeStyle = "#b4ada3";
+        ctx.lineWidth = 1.05;
         ctx.beginPath();
-        for (let i = 0; i <= GRID_SIZE; i += 10) {
-          const pos = margin + i * cellSize;
-          ctx.moveTo(pos, margin);
-          ctx.lineTo(pos, margin + gridPx);
-          ctx.moveTo(margin, pos);
-          ctx.lineTo(margin + gridPx, pos);
+        for (let x = 5; x < pattern.width; x += 10) {
+          if (x === cxGrid) continue;
+          const pos = margin + x * cellSize + 0.5;
+          ctx.moveTo(pos, margin); ctx.lineTo(pos, margin + gridH);
+        }
+        for (let y = 5; y < pattern.height; y += 10) {
+          if (y === cyGrid) continue;
+          const pos = margin + y * cellSize + 0.5;
+          ctx.moveTo(margin, pos); ctx.lineTo(margin + gridW, pos);
         }
         ctx.stroke();
 
-        // Red Center Lines at x=25 and y=25
-        const centerPos = margin + 25 * cellSize;
-        ctx.strokeStyle = '#dc2626';
-        ctx.lineWidth = 1.8;
+        // Major 10x10
+        ctx.strokeStyle = "#57534e";
+        ctx.lineWidth = 1.45;
         ctx.beginPath();
-        ctx.moveTo(centerPos, margin);
-        ctx.lineTo(centerPos, margin + gridPx);
-        ctx.moveTo(margin, centerPos);
-        ctx.lineTo(margin + gridPx, centerPos);
+        for (let x = 0; x <= pattern.width; x += 10) {
+          const pos = margin + x * cellSize;
+          ctx.moveTo(pos, margin); ctx.lineTo(pos, margin + gridH);
+        }
+        for (let y = 0; y <= pattern.height; y += 10) {
+          const pos = margin + y * cellSize;
+          ctx.moveTo(margin, pos); ctx.lineTo(margin + gridW, pos);
+        }
         ctx.stroke();
 
-        // Red Center Arrows on all 4 sides
-        drawCenterArrows(ctx, centerPos, margin, gridPx);
+        // Red Center Crosshairs
+        const cPosX = margin + cxGrid * cellSize;
+        const cPosY = margin + cyGrid * cellSize;
+        ctx.strokeStyle = "#dc2626";
+        ctx.lineWidth = 1.75;
+        ctx.beginPath();
+        ctx.moveTo(cPosX, margin); ctx.lineTo(cPosX, margin + gridH);
+        ctx.moveTo(margin, cPosY); ctx.lineTo(margin + gridW, cPosY);
+        ctx.stroke();
+
+        drawCenterArrows(ctx, cPosX, cPosY, margin, gridW, gridH);
       } else {
-        // Subtle outer border in preview mode
-        ctx.strokeStyle = '#d6d3cd';
+        ctx.strokeStyle = "#d6d3cd";
         ctx.lineWidth = 1;
-        ctx.strokeRect(margin, margin, gridPx, gridPx);
+        ctx.strokeRect(margin, margin, gridW, gridH);
       }
 
-      // Coordinate Labels (0, 10, 20, 30, 40, 50) on all 4 sides
-      ctx.fillStyle = '#57534e';
-      ctx.font = `600 ${Math.max(10, Math.min(13, Math.round(cellSize * 0.72)))}px Inter, sans-serif`;
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      for (let i = 0; i <= GRID_SIZE; i += 10) {
-        const pos = margin + i * cellSize;
-        // Top & Bottom
-        ctx.fillText(String(i), pos, margin * 0.45);
-        ctx.fillText(String(i), pos, margin + gridPx + margin * 0.55);
-        // Left & Right
-        ctx.fillText(String(i), margin * 0.45, pos);
-        ctx.fillText(String(i), margin + gridPx + margin * 0.55, pos);
+      // Backstitch Overlay
+      if (pattern.backstitchVariants && prog.variant === "backstitch") {
+        const done = Boolean(prog.backstitchDone);
+        ctx.save();
+        ctx.strokeStyle = done ? "#10b981" : (pattern.backstitchVariants.backstitchColor || "#5c184e");
+        ctx.lineWidth = Math.max(2.2, cellSize * 0.16);
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        pattern.backstitchVariants.backstitchLines.forEach(([x1, y1, x2, y2]) => {
+          ctx.moveTo(margin + x1 * cellSize, margin + y1 * cellSize);
+          ctx.lineTo(margin + x2 * cellSize, margin + y2 * cellSize);
+        });
+        ctx.stroke();
+
+        if (viewMode !== "preview") {
+          ctx.fillStyle = done ? "#059669" : "#3b155c";
+          const holes = new Set();
+          pattern.backstitchVariants.backstitchLines.forEach(([x1, y1, x2, y2]) => {
+            holes.add(`${x1},${y1}`); holes.add(`${x2},${y2}`);
+          });
+          holes.forEach(pt => {
+            const [hx, hy] = pt.split(",").map(Number);
+            ctx.beginPath();
+            ctx.arc(margin + hx * cellSize, margin + hy * cellSize, Math.max(1.8, cellSize * 0.11), 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+        ctx.restore();
       }
 
-      // Hovered Cell Highlight
-      if (hoveredCell && interactionMode !== 'pan') {
+      // Coordinate Rulers
+      ctx.fillStyle = "#57534e";
+      ctx.font = `700 ${Math.max(10, Math.min(13, Math.round(cellSize * 0.65)))}px sans-serif`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      for (let x = 0; x <= pattern.width; x += 10) {
+        const pos = margin + x * cellSize;
+        ctx.fillText(String(x), pos, margin * 0.45);
+        ctx.fillText(String(x), pos, margin + gridH + margin * 0.55);
+      }
+      for (let y = 0; y <= pattern.height; y += 10) {
+        const pos = margin + y * cellSize;
+        ctx.fillText(String(y), margin * 0.45, pos);
+        ctx.fillText(String(y), margin + gridW + margin * 0.55, pos);
+      }
+
+      // Hover Highlight
+      if (hoveredCell && interactionMode !== "pan") {
         const hx = margin + hoveredCell.x * cellSize;
         const hy = margin + hoveredCell.y * cellSize;
-        ctx.strokeStyle = interactionMode === 'edit' ? '#d97706' : '#2563eb';
+        ctx.strokeStyle = interactionMode === "edit" ? "#d97706" : "#2563eb";
         ctx.lineWidth = 2;
         ctx.strokeRect(hx + 1, hy + 1, cellSize - 2, cellSize - 2);
       }
@@ -678,197 +2207,146 @@
     function drawCrispSymbol(ctx, sym, px, py, size, fontSize) {
       const cx = px + size / 2;
       const cy = py + size / 2;
-
-      if (sym === '●') {
-        ctx.beginPath();
-        ctx.arc(cx, cy, size * 0.25, 0, Math.PI * 2);
-        ctx.fill();
-      } else if (sym === '·') {
-        ctx.beginPath();
-        ctx.arc(cx, cy, Math.max(1.4, size * 0.11), 0, Math.PI * 2);
-        ctx.fill();
-      } else if (sym === '◆') {
-        const r = size * 0.26;
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + r, cy);
-        ctx.lineTo(cx, cy + r);
-        ctx.lineTo(cx - r, cy);
-        ctx.closePath();
-        ctx.fill();
-      } else if (sym === '△') {
-        const r = size * 0.26;
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.lineWidth = Math.max(1.1, size * 0.09);
-        ctx.beginPath();
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx + r, cy + r * 0.85);
-        ctx.lineTo(cx - r, cy + r * 0.85);
-        ctx.closePath();
-        ctx.stroke();
-      } else if (sym === '+') {
+      if (sym === "●") {
+        ctx.beginPath(); ctx.arc(cx, cy, size * 0.24, 0, Math.PI * 2); ctx.fill();
+      } else if (sym === "·") {
+        ctx.beginPath(); ctx.arc(cx, cy, Math.max(1.5, size * 0.11), 0, Math.PI * 2); ctx.fill();
+      } else if (sym === "◆") {
+        const r = size * 0.25;
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.closePath(); ctx.fill();
+      } else if (sym === "◇") {
+        const r = size * 0.25;
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(1.2, size * 0.09);
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy); ctx.lineTo(cx, cy + r); ctx.lineTo(cx - r, cy); ctx.closePath(); ctx.stroke();
+      } else if (sym === "△") {
+        const r = size * 0.25;
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(1.2, size * 0.09);
+        ctx.beginPath(); ctx.moveTo(cx, cy - r); ctx.lineTo(cx + r, cy + r * 0.85); ctx.lineTo(cx - r, cy + r * 0.85); ctx.closePath(); ctx.stroke();
+      } else if (sym === "+") {
         const r = size * 0.24;
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.lineWidth = Math.max(1.2, size * 0.11);
-        ctx.beginPath();
-        ctx.moveTo(cx - r, cy);
-        ctx.lineTo(cx + r, cy);
-        ctx.moveTo(cx, cy - r);
-        ctx.lineTo(cx, cy + r);
-        ctx.stroke();
-      } else if (sym === 'X') {
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(1.3, size * 0.11);
+        ctx.beginPath(); ctx.moveTo(cx - r, cy); ctx.lineTo(cx + r, cy); ctx.moveTo(cx, cy - r); ctx.lineTo(cx, cy + r); ctx.stroke();
+      } else if (sym === "X") {
         const r = size * 0.22;
-        ctx.strokeStyle = ctx.fillStyle;
-        ctx.lineWidth = Math.max(1.2, size * 0.11);
-        ctx.beginPath();
-        ctx.moveTo(cx - r, cy - r);
-        ctx.lineTo(cx + r, cy + r);
-        ctx.moveTo(cx + r, cy - r);
-        ctx.lineTo(cx - r, cy + r);
-        ctx.stroke();
+        ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = Math.max(1.3, size * 0.11);
+        ctx.beginPath(); ctx.moveTo(cx - r, cy - r); ctx.lineTo(cx + r, cy + r); ctx.moveTo(cx + r, cy - r); ctx.lineTo(cx - r, cy + r); ctx.stroke();
       } else {
-        ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+        ctx.font = `700 ${fontSize}px sans-serif`;
         ctx.fillText(sym, cx, cy + 0.5);
       }
     }
 
-    function drawCenterArrows(ctx, centerPos, margin, gridPx) {
-      ctx.fillStyle = '#dc2626';
-      const s = 5;
-      // Top arrow
-      ctx.beginPath();
-      ctx.moveTo(centerPos, margin - 1);
-      ctx.lineTo(centerPos - s, margin - 1 - s * 1.4);
-      ctx.lineTo(centerPos + s, margin - 1 - s * 1.4);
-      ctx.closePath();
-      ctx.fill();
-      // Bottom arrow
-      ctx.beginPath();
-      ctx.moveTo(centerPos, margin + gridPx + 1);
-      ctx.lineTo(centerPos - s, margin + gridPx + 1 + s * 1.4);
-      ctx.lineTo(centerPos + s, margin + gridPx + 1 + s * 1.4);
-      ctx.closePath();
-      ctx.fill();
-      // Left arrow
-      ctx.beginPath();
-      ctx.moveTo(margin - 1, centerPos);
-      ctx.lineTo(margin - 1 - s * 1.4, centerPos - s);
-      ctx.lineTo(margin - 1 - s * 1.4, centerPos + s);
-      ctx.closePath();
-      ctx.fill();
-      // Right arrow
-      ctx.beginPath();
-      ctx.moveTo(margin + gridPx + 1, centerPos);
-      ctx.lineTo(margin + gridPx + 1 + s * 1.4, centerPos - s);
-      ctx.lineTo(margin + gridPx + 1 + s * 1.4, centerPos + s);
-      ctx.closePath();
-      ctx.fill();
+    function drawCenterArrows(ctx, cPosX, cPosY, margin, gridW, gridH) {
+      ctx.fillStyle = "#dc2626";
+      const s = 4.5;
+      ctx.beginPath(); ctx.moveTo(cPosX, margin - 1); ctx.lineTo(cPosX - s, margin - 1 - s * 1.4); ctx.lineTo(cPosX + s, margin - 1 - s * 1.4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(cPosX, margin + gridH + 1); ctx.lineTo(cPosX - s, margin + gridH + 1 + s * 1.4); ctx.lineTo(cPosX + s, margin + gridH + 1 + s * 1.4); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(margin - 1, cPosY); ctx.lineTo(margin - 1 - s * 1.4, cPosY - s); ctx.lineTo(margin - 1 - s * 1.4, cPosY + s); ctx.closePath(); ctx.fill();
+      ctx.beginPath(); ctx.moveTo(margin + gridW + 1, cPosY); ctx.lineTo(margin + gridW + 1 + s * 1.4, cPosY - s); ctx.lineTo(margin + gridW + 1 + s * 1.4, cPosY + s); ctx.closePath(); ctx.fill();
     }
 
     // =========================================================================
-    // 5. POINTER INTERACTIONS (CLICK, DRAG-CHECK, PAN, EDIT)
+    // 7. TRACKER INTERACTIONS (CLICK/DRAG, PAN, PINCH ZOOM, WHEEL ZOOM)
     // =========================================================================
     function getCellFromClientPoint(clientX, clientY) {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return null;
       const rect = canvas.getBoundingClientRect();
-      const { cellSize, margin } = getMetrics();
+      const { cellSize, margin } = getMetrics(pattern);
       const x = Math.floor((clientX - rect.left - margin) / cellSize);
       const y = Math.floor((clientY - rect.top - margin) / cellSize);
-      if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return null;
+      if (x < 0 || x >= pattern.width || y < 0 || y >= pattern.height) return null;
       return { x, y };
     }
 
-    function updateInspector(cell) {
-      if (!cell) {
-        coordDisplay.textContent = 'X: --, Y: --';
-        cellInfoDisplay.textContent = '격자 위에 마우스를 올리거나 칸을 터치해 보세요';
-        return;
-      }
-      const code = patternGrid[cell.y][cell.x];
-      coordDisplay.textContent = `X: ${cell.x + 1}, Y: ${cell.y + 1}`;
-      if (code === '.') {
-        cellInfoDisplay.innerHTML = '<span class="text-stone-400">빈 배경 칸 (수놓지 않음)</span>';
-        return;
-      }
-      const info = LEGEND[code];
-      const isDone = completedSet.has(`${cell.x},${cell.y}`);
-      const statusBadge = isDone
-        ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">완료됨</span>'
-        : '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 font-medium">미완료</span>';
-      cellInfoDisplay.innerHTML = `
-        <span class="inline-flex items-center gap-1.5">
-          <span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold border border-stone-300" style="background:${info.cellBg};color:${info.symbolColor}">${info.symbol}</span>
-          <strong class="text-studio-ink">${info.dmc}</strong>
-          <span class="text-studio-muted">${info.name}</span>
-          ${statusBadge}
-        </span>
-      `;
+    function pushUndoSnapshot() {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+      const prog = getOrCreateProgress(pattern);
+      undoStack.push({
+        completed: [...prog.completed],
+        editedGrid: prog.editedGrid ? [...prog.editedGrid] : null
+      });
+      if (undoStack.length > 40) undoStack.shift();
+      document.getElementById("undoBtn").disabled = false;
+    }
+
+    function performUndo() {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern || undoStack.length === 0) return;
+      const snap = undoStack.pop();
+      const prog = getOrCreateProgress(pattern);
+      prog.completed = snap.completed;
+      prog.editedGrid = snap.editedGrid;
+      document.getElementById("undoBtn").disabled = undoStack.length === 0;
+      saveStore();
+      updateTrackerUI();
+      showToast("이전 작업으로 되돌렸습니다.");
     }
 
     function applyCellAction(cell) {
-      if (!cell) return;
+      const pattern = getPatternById(activePatternId);
+      if (!pattern || !cell) return;
       const key = `${cell.x},${cell.y}`;
       if (key === lastDraggedKey) return;
       lastDraggedKey = key;
 
-      if (interactionMode === 'check') {
-        const code = patternGrid[cell.y][cell.x];
-        if (code === '.') return;
+      const prog = getOrCreateProgress(pattern);
+      const grid = getEffectiveGrid(pattern);
+      const doneSet = new Set(prog.completed);
 
-        if (!dragAction) {
-          dragAction = completedSet.has(key) ? 'unmark' : 'mark';
-        }
+      if (interactionMode === "check") {
+        if (grid[cell.y][cell.x] === ".") return;
+        if (!dragAction) dragAction = doneSet.has(key) ? "unmark" : "mark";
 
-        const currentlyDone = completedSet.has(key);
-        if (dragAction === 'mark' && !currentlyDone) {
-          if (!dragSnapshotTaken) {
-            pushUndoSnapshot();
-            dragSnapshotTaken = true;
-          }
-          completedSet.add(key);
-        } else if (dragAction === 'unmark' && currentlyDone) {
-          if (!dragSnapshotTaken) {
-            pushUndoSnapshot();
-            dragSnapshotTaken = true;
-          }
-          completedSet.delete(key);
+        if (dragAction === "mark" && !doneSet.has(key)) {
+          if (!dragSnapshotTaken) { pushUndoSnapshot(); dragSnapshotTaken = true; }
+          doneSet.add(key);
+          prog.completed = Array.from(doneSet);
+        } else if (dragAction === "unmark" && doneSet.has(key)) {
+          if (!dragSnapshotTaken) { pushUndoSnapshot(); dragSnapshotTaken = true; }
+          doneSet.delete(key);
+          prog.completed = Array.from(doneSet);
         }
-      } else if (interactionMode === 'edit') {
-        if (patternGrid[cell.y][cell.x] !== editBrush) {
-          if (!dragSnapshotTaken) {
-            pushUndoSnapshot();
-            dragSnapshotTaken = true;
-          }
-          patternGrid[cell.y][cell.x] = editBrush;
-          if (editBrush === '.') {
-            completedSet.delete(key);
+      } else if (interactionMode === "edit") {
+        if (grid[cell.y][cell.x] !== editBrush) {
+          if (!dragSnapshotTaken) { pushUndoSnapshot(); dragSnapshotTaken = true; }
+          grid[cell.y][cell.x] = editBrush;
+          prog.editedGrid = grid.map(r => r.join(""));
+          if (editBrush === ".") {
+            doneSet.delete(key);
+            prog.completed = Array.from(doneSet);
           }
         }
       }
 
       updateInspector(cell);
-      updateStatsAndLegend();
+      updateTrackerStatsAndLegend();
       renderCanvas();
     }
 
-    // Pointer Events for unified Mouse + Touch
-    canvas.addEventListener('pointerdown', (e) => {
-      // Middle mouse button always pans
-      if (e.button === 1 || interactionMode === 'pan') {
-        if (e.pointerType === 'mouse') {
+    canvas.addEventListener("pointerdown", (e) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      // Two-finger pinch start on touch devices
+      if (activePointers.size === 2) {
+        isPointerDown = false;
+        const pts = Array.from(activePointers.values());
+        pinchStartDist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        pinchStartZoom = zoomPercent;
+        return;
+      }
+
+      if (e.button === 1 || interactionMode === "pan") {
+        if (e.pointerType === "mouse") {
           isPanning = true;
-          panStart = {
-            x: e.clientX,
-            y: e.clientY,
-            scrollLeft: canvasViewport.scrollLeft,
-            scrollTop: canvasViewport.scrollTop
-          };
-          canvas.style.cursor = 'grabbing';
+          panStart = { x: e.clientX, y: e.clientY, scrollLeft: canvasViewport.scrollLeft, scrollTop: canvasViewport.scrollTop };
+          canvas.style.cursor = "grabbing";
           e.preventDefault();
         }
         return;
       }
-
-      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      if (e.button !== 0 && e.pointerType === "mouse") return;
 
       const cell = getCellFromClientPoint(e.clientX, e.clientY);
       if (!cell) return;
@@ -882,24 +2360,30 @@
       applyCellAction(cell);
     });
 
-    canvas.addEventListener('pointermove', (e) => {
+    canvas.addEventListener("pointermove", (e) => {
+      if (activePointers.has(e.pointerId)) {
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      }
+
+      if (activePointers.size === 2 && pinchStartDist > 0) {
+        const pts = Array.from(activePointers.values());
+        const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+        setZoom(pinchStartZoom * (dist / pinchStartDist));
+        return;
+      }
+
       if (isPanning) {
-        const dx = e.clientX - panStart.x;
-        const dy = e.clientY - panStart.y;
-        canvasViewport.scrollLeft = panStart.scrollLeft - dx;
-        canvasViewport.scrollTop = panStart.scrollTop - dy;
+        canvasViewport.scrollLeft = panStart.scrollLeft - (e.clientX - panStart.x);
+        canvasViewport.scrollTop = panStart.scrollTop - (e.clientY - panStart.y);
         return;
       }
 
       const cell = getCellFromClientPoint(e.clientX, e.clientY);
       if (isPointerDown) {
-        if (cell) {
-          hoveredCell = cell;
-          applyCellAction(cell);
-        }
+        if (cell) { hoveredCell = cell; applyCellAction(cell); }
       } else {
         const changed = (!hoveredCell && cell) || (hoveredCell && !cell) ||
-                        (hoveredCell && cell && (hoveredCell.x !== cell.x || hoveredCell.y !== cell.y));
+          (hoveredCell && cell && (hoveredCell.x !== cell.x || hoveredCell.y !== cell.y));
         if (changed) {
           hoveredCell = cell;
           updateInspector(cell);
@@ -908,354 +2392,585 @@
       }
     });
 
-    function endPointerInteraction() {
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      if (activePointers.size < 2) pinchStartDist = 0;
+
       if (isPanning) {
         isPanning = false;
-        canvas.style.cursor = interactionMode === 'pan' ? 'grab' : 'crosshair';
+        canvas.style.cursor = interactionMode === "pan" ? "grab" : "crosshair";
       }
       if (isPointerDown) {
         isPointerDown = false;
-        if (dragSnapshotTaken) {
-          saveState();
-        }
+        if (dragSnapshotTaken) saveStore();
         dragAction = null;
         dragSnapshotTaken = false;
         lastDraggedKey = null;
       }
     }
 
-    canvas.addEventListener('pointerup', endPointerInteraction);
-    canvas.addEventListener('pointercancel', endPointerInteraction);
-    canvas.addEventListener('pointerleave', () => {
-      if (!isPointerDown) {
-        hoveredCell = null;
-        renderCanvas();
-      }
+    canvas.addEventListener("pointerup", endPointer);
+    canvas.addEventListener("pointercancel", endPointer);
+    canvas.addEventListener("pointerleave", () => {
+      if (!isPointerDown) { hoveredCell = null; renderCanvas(); }
     });
 
-    // =========================================================================
-    // 6. STATS & COLOR KEY UI
-    // =========================================================================
-    function updateStatsAndLegend() {
-      const totals = {};
-      const dones = {};
-      LEGEND_ORDER.forEach(c => { totals[c] = 0; dones[c] = 0; });
-
-      let grandTotal = 0;
-      let grandDone = 0;
-
-      for (let y = 0; y < GRID_SIZE; y++) {
-        for (let x = 0; x < GRID_SIZE; x++) {
-          const code = patternGrid[y][x];
-          if (code === '.' || !LEGEND[code]) continue;
-          totals[code]++;
-          grandTotal++;
-          if (completedSet.has(`${x},${y}`)) {
-            dones[code]++;
-            grandDone++;
-          }
-        }
+    // Mouse wheel zoom (Ctrl/Cmd + wheel)
+    canvasViewport.addEventListener("wheel", (e) => {
+      if (e.ctrlKey || e.metaKey) {
+        e.preventDefault();
+        setZoom(zoomPercent + (e.deltaY < 0 ? 15 : -15));
       }
+    }, { passive: false });
 
-      // Header progress
-      const pct = grandTotal > 0 ? (grandDone / grandTotal) * 100 : 0;
-      document.getElementById('totalDoneText').textContent = grandDone.toLocaleString();
-      document.getElementById('totalStitchesText').textContent = grandTotal.toLocaleString();
-      document.getElementById('totalPercentText').textContent = pct.toFixed(1) + '%';
-      document.getElementById('totalProgressBar').style.width = pct.toFixed(1) + '%';
+    // =========================================================================
+    // 8. TRACKER UI UPDATES
+    // =========================================================================
+    function updateInspector(cell) {
+      const coordEl = document.getElementById("coordDisplay");
+      const infoEl = document.getElementById("cellInfoDisplay");
+      const pattern = getPatternById(activePatternId);
+      if (!cell || !pattern) {
+        coordEl.textContent = "X: --, Y: --";
+        infoEl.textContent = "격자를 탭하거나 마우스를 올려 좌표를 확인하세요";
+        return;
+      }
+      const grid = getEffectiveGrid(pattern);
+      const palMap = getPaletteMap(pattern);
+      const prog = getOrCreateProgress(pattern);
+      const code = grid[cell.y][cell.x];
 
-      // Spotlight UI indicators
-      const spotlightBanner = document.getElementById('spotlightBanner');
-      const spotlightBannerText = document.getElementById('spotlightBannerText');
-      const resetSpotlightSideBtn = document.getElementById('resetSpotlightSideBtn');
+      coordEl.textContent = `X: ${cell.x + 1}, Y: ${cell.y + 1}`;
+      if (code === "." || !palMap[code]) {
+        infoEl.innerHTML = '<span style="color:#a8a29e;">빈 배경 칸 (수놓지 않음)</span>';
+        return;
+      }
+      const info = palMap[code];
+      const isDone = prog.completed.includes(`${cell.x},${cell.y}`);
+      const badge = isDone
+        ? '<span style="margin-left:6px;padding:1px 6px;border-radius:4px;background:#d1fae5;color:#047857;font-weight:700;">완료</span>'
+        : '<span style="margin-left:6px;padding:1px 6px;border-radius:4px;background:#f3efe9;color:#706961;font-weight:600;">미완료</span>';
+      infoEl.innerHTML = `
+        <span style="display:inline-flex;align-items:center;gap:6px;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:4px;font-size:11px;font-weight:700;border:1px solid #d5cdc2;background:${info.hex};color:${info.symbolColor};">${info.symbol}</span>
+          <strong style="color:var(--ink);">DMC ${escapeHtml(info.dmc)}</strong>
+          <span>${escapeHtml(info.name)}</span>
+          ${badge}
+        </span>
+      `;
+    }
 
-      if (spotlightColor && LEGEND[spotlightColor]) {
-        spotlightBanner.classList.remove('hidden');
-        spotlightBanner.classList.add('inline-flex');
-        spotlightBannerText.textContent = `${LEGEND[spotlightColor].dmc} 강조 보기`;
-        resetSpotlightSideBtn.classList.remove('hidden');
+    function updateTrackerStatsAndLegend() {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+      const stats = calcPatternStats(pattern);
+      const palMap = getPaletteMap(pattern);
+
+      document.getElementById("trackerPctBadge").textContent = Math.round(stats.pct) + "%";
+      document.getElementById("totalDoneText").textContent = stats.done.toLocaleString();
+      document.getElementById("totalStitchesText").textContent = stats.total.toLocaleString();
+      document.getElementById("totalPercentText").textContent = stats.pct.toFixed(1) + "%";
+      document.getElementById("totalProgressBar").style.width = stats.pct.toFixed(1) + "%";
+
+      const spotlightBanner = document.getElementById("spotlightBanner");
+      const resetSideBtn = document.getElementById("resetSpotlightSideBtn");
+      if (spotlightCode && palMap[spotlightCode]) {
+        spotlightBanner.classList.remove("hidden");
+        document.getElementById("spotlightBannerText").textContent = `DMC ${palMap[spotlightCode].dmc} 강조 보기`;
+        resetSideBtn.classList.remove("hidden");
       } else {
-        spotlightBanner.classList.add('hidden');
-        spotlightBanner.classList.remove('inline-flex');
-        resetSpotlightSideBtn.classList.add('hidden');
+        spotlightBanner.classList.add("hidden");
+        resetSideBtn.classList.add("hidden");
       }
 
-      // Render Color Key Cards
-      colorKeyList.innerHTML = '';
-      LEGEND_ORDER.forEach(code => {
-        const info = LEGEND[code];
-        const total = totals[code];
-        const done = dones[code];
-        const remaining = total - done;
+      const listEl = document.getElementById("colorKeyList");
+      listEl.innerHTML = "";
+      pattern.palette.forEach(info => {
+        const total = stats.byColorTotal[info.code] || 0;
+        const done = stats.byColorDone[info.code] || 0;
+        const rem = total - done;
         const cPct = total > 0 ? Math.round((done / total) * 100) : 0;
-        const isActive = spotlightColor === code;
+        const isActive = spotlightCode === info.code;
 
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `w-full text-left p-2.5 rounded-xl border transition flex flex-col gap-1.5 ${
-          isActive
-            ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200 shadow-sm'
-            : 'bg-stone-50/60 hover:bg-stone-100/80 border-stone-200'
-        }`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `color-row ${isActive ? "active" : ""}`;
         btn.onclick = () => {
-          spotlightColor = spotlightColor === code ? null : code;
-          updateStatsAndLegend();
+          spotlightCode = spotlightCode === info.code ? null : info.code;
+          updateTrackerStatsAndLegend();
           renderCanvas();
         };
-
         btn.innerHTML = `
-          <div class="flex items-center justify-between gap-2 w-full">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold border border-stone-300 shrink-0 shadow-inner"
-                    style="background:${info.cellBg}; color:${info.symbolColor};">
-                ${info.symbol}
-              </span>
-              <div class="min-w-0">
-                <div class="text-xs font-bold text-studio-ink truncate">${info.dmc}</div>
-                <div class="text-[11px] text-studio-muted truncate">${info.name}</div>
+          <div class="color-row-top">
+            <div style="display:flex;align-items:center;gap:9px;min-width:0;">
+              <span class="swatch" style="background:${info.hex};color:${info.symbolColor};">${info.symbol}</span>
+              <div style="min-width:0;">
+                <div style="font-size:12.5px;font-weight:700;color:var(--ink);">DMC ${escapeHtml(info.dmc)}</div>
+                <div style="font-size:11px;color:var(--muted);">${escapeHtml(info.name)}</div>
               </div>
             </div>
-            <div class="text-right shrink-0">
-              <div class="text-xs font-bold ${remaining === 0 && total > 0 ? 'text-emerald-600' : 'text-studio-ink'}">
-                ${done} / ${total}
-              </div>
-              <div class="text-[10px] ${remaining === 0 && total > 0 ? 'text-emerald-600 font-semibold' : 'text-studio-muted'}">
-                ${remaining === 0 && total > 0 ? '완료!' : `남은 ${remaining}코`}
-              </div>
+            <div style="text-align:right;flex-shrink:0;">
+              <div style="font-size:12px;font-weight:700;color:${rem === 0 && total > 0 ? "var(--mint-dark)" : "var(--ink)"};">${done} / ${total}</div>
+              <div style="font-size:10.5px;color:${rem === 0 && total > 0 ? "var(--mint-dark)" : "var(--muted)"};">${rem === 0 && total > 0 ? "완료!" : `남은 ${rem}코`}</div>
             </div>
           </div>
-          <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
-            <div class="h-full rounded-full transition-all duration-300 ${remaining === 0 && total > 0 ? 'bg-emerald-500' : 'bg-amber-500'}"
-                 style="width: ${cPct}%"></div>
+          <div class="color-bar-track">
+            <div class="color-bar-fill" style="width:${cPct}%;background:${rem === 0 && total > 0 ? "var(--mint)" : "#f59e0b"};"></div>
           </div>
         `;
-        colorKeyList.appendChild(btn);
+        listEl.appendChild(btn);
       });
     }
 
-    // =========================================================================
-    // 7. CONTROLS & MODES
-    // =========================================================================
-    function setInteractionMode(mode) {
-      interactionMode = mode;
-      const modeCheckBtn = document.getElementById('modeCheckBtn');
-      const modePanBtn = document.getElementById('modePanBtn');
-      const modeEditBtn = document.getElementById('modeEditBtn');
-      const editPaletteBar = document.getElementById('editPaletteBar');
-
-      [modeCheckBtn, modePanBtn, modeEditBtn].forEach(b => {
-        b.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-studio-muted hover:text-studio-ink';
-      });
-
-      const activeClass = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-studio-ink shadow-sm';
-      if (mode === 'check') modeCheckBtn.className = activeClass;
-      if (mode === 'pan') modePanBtn.className = activeClass;
-      if (mode === 'edit') modeEditBtn.className = activeClass;
-
-      if (mode === 'pan') {
-        canvas.classList.remove('touch-none-canvas', 'cursor-crosshair');
-        canvas.classList.add('touch-pan-canvas', 'cursor-grab');
-      } else {
-        canvas.classList.remove('touch-pan-canvas', 'cursor-grab');
-        canvas.classList.add('touch-none-canvas', 'cursor-crosshair');
-      }
-
-      editPaletteBar.classList.toggle('hidden', mode !== 'edit');
-      renderCanvas();
-    }
-
-    document.getElementById('modeCheckBtn').addEventListener('click', () => setInteractionMode('check'));
-    document.getElementById('modePanBtn').addEventListener('click', () => setInteractionMode('pan'));
-    document.getElementById('modeEditBtn').addEventListener('click', () => setInteractionMode('edit'));
-
-    // Build Edit Palette Buttons
     function buildEditPalette() {
-      const container = document.getElementById('editColorButtons');
-      container.innerHTML = '';
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+      const wrap = document.getElementById("editColorButtons");
+      wrap.innerHTML = "";
 
       const items = [
-        ...LEGEND_ORDER.map(code => ({ code, label: LEGEND[code].dmc.replace('DMC ', ''), bg: LEGEND[code].cellBg, fg: LEGEND[code].symbolColor, sym: LEGEND[code].symbol })),
-        { code: '.', label: '지우개', bg: '#ffffff', fg: '#ef4444', sym: '✕' }
+        ...pattern.palette.map(p => ({ code: p.code, label: p.dmc, bg: p.hex, fg: p.symbolColor, sym: p.symbol })),
+        { code: ".", label: "지우개", bg: "#ffffff", fg: "#e11d48", sym: "✕" }
       ];
 
       items.forEach(item => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.dataset.brush = item.code;
-        b.className = `edit-brush-btn px-2 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition ${
-          editBrush === item.code ? 'border-amber-600 bg-white ring-2 ring-amber-300' : 'border-amber-200 bg-white/70 hover:bg-white'
-        }`;
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `brush-btn ${editBrush === item.code ? "active" : ""}`;
         b.innerHTML = `
-          <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] border border-stone-300" style="background:${item.bg};color:${item.fg}">${item.sym}</span>
-          <span>${item.label}</span>
+          <span style="width:16px;height:16px;border-radius:4px;display:inline-flex;align-items:center;justify-content:center;font-size:10px;border:1px solid #d5cdc2;background:${item.bg};color:${item.fg};">${item.sym}</span>
+          <span>${escapeHtml(item.label)}</span>
         `;
-        b.onclick = () => {
-          editBrush = item.code;
-          buildEditPalette();
-        };
-        container.appendChild(b);
+        b.onclick = () => { editBrush = item.code; buildEditPalette(); };
+        wrap.appendChild(b);
       });
     }
 
-    // View Mode Buttons
-    document.querySelectorAll('.view-mode-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        viewMode = btn.dataset.view;
-        document.querySelectorAll('.view-mode-btn').forEach(b => {
-          b.className = 'view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-studio-muted hover:text-studio-ink';
-        });
-        btn.className = 'view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-studio-ink shadow-sm';
-        renderCanvas();
-      });
-    });
+    function updateSpecialControls() {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+      const prog = getOrCreateProgress(pattern);
 
-    // Zoom Controls
+      const card = document.getElementById("specialControlsCard");
+      const repSec = document.getElementById("repeatableSection");
+      const varSec = document.getElementById("variantSection");
+
+      const showRep = Boolean(pattern.repeatable);
+      const showVar = Boolean(pattern.backstitchVariants);
+
+      card.classList.toggle("hidden", !showRep && !showVar);
+      repSec.classList.toggle("hidden", !showRep);
+      varSec.classList.toggle("hidden", !showVar);
+
+      if (showRep) {
+        document.getElementById("repeatCountVal").textContent = `${prog.completedCount || 0}개`;
+      }
+
+      if (showVar) {
+        const bv = pattern.backstitchVariants;
+        const wrap = document.getElementById("variantButtonsWrap");
+        wrap.innerHTML = "";
+        bv.options.forEach(opt => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = `variant-btn ${prog.variant === opt.id ? "active" : ""}`;
+          btn.textContent = opt.label;
+          btn.onclick = () => {
+            prog.variant = opt.id;
+            saveStore();
+            updateTrackerUI();
+            showToast(`${opt.label} 모드로 전환했습니다.`);
+          };
+          wrap.appendChild(btn);
+        });
+
+        const bsRow = document.getElementById("backstitchDoneRow");
+        bsRow.classList.toggle("hidden", prog.variant !== "backstitch");
+        document.getElementById("backstitchDoneLabel").textContent = bv.backstitchLabel || "백스티치 완료";
+        document.getElementById("backstitchDoneCheckbox").checked = Boolean(prog.backstitchDone);
+      }
+    }
+
+    function updateTrackerUI() {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+      document.getElementById("trackerTitleText").textContent = pattern.title;
+      document.getElementById("trackerSubtitleText").textContent =
+        `${pattern.width}×${pattern.height} · ${pattern.fabric || "14ct"} · ${pattern.sizeCm || ""}`;
+      document.getElementById("undoBtn").disabled = undoStack.length === 0;
+
+      updateSpecialControls();
+      buildEditPalette();
+      updateTrackerStatsAndLegend();
+      updateInspector(null);
+      renderCanvas();
+    }
+
+    function setInteractionMode(mode) {
+      interactionMode = mode;
+      document.getElementById("modeCheckBtn").classList.toggle("active", mode === "check");
+      document.getElementById("modePanBtn").classList.toggle("active", mode === "pan");
+      document.getElementById("modeEditBtn").classList.toggle("active", mode === "edit");
+      document.getElementById("editPaletteBar").classList.toggle("hidden", mode !== "edit");
+      canvas.classList.toggle("touch-pan", mode === "pan");
+      canvas.classList.toggle("touch-none", mode !== "pan");
+      renderCanvas();
+    }
+
     function setZoom(val) {
       zoomPercent = Math.min(260, Math.max(60, Math.round(val / 10) * 10));
-      zoomSlider.value = zoomPercent;
-      zoomLabel.textContent = zoomPercent + '%';
+      document.getElementById("zoomLabel").textContent = zoomPercent + "%";
       renderCanvas();
     }
 
-    zoomSlider.addEventListener('input', (e) => setZoom(Number(e.target.value)));
-    document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(zoomPercent + 20));
-    document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(zoomPercent - 20));
-    document.getElementById('zoomFitBtn').addEventListener('click', () => {
-      const availW = canvasViewport.clientWidth - 44;
-      const availH = canvasViewport.clientHeight - 44;
-      const minSide = Math.min(availW, availH);
-      // totalPx ~ cellSize * 53.4, baseCell = 15 => 100% is ~801px
-      const targetPct = Math.floor((minSide / 805) * 100 / 10) * 10;
-      setZoom(Math.max(60, Math.min(180, targetPct)));
-    });
+    function fitZoomToViewport() {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+      const maxDim = Math.max(pattern.width, pattern.height);
+      const baseCell = maxDim <= 32 ? 22 : (maxDim <= 52 ? 15 : 12);
+      const baseW = baseCell * (pattern.width + 3.1);
+      const baseH = baseCell * (pattern.height + 3.1);
+      const availW = Math.max(260, canvasViewport.clientWidth - 28);
+      const availH = Math.max(300, canvasViewport.clientHeight - 28);
+      const ratio = Math.min(availW / baseW, availH / baseH);
+      setZoom(Math.max(60, Math.min(180, Math.floor((ratio * 100) / 10) * 10)));
+    }
 
-    document.getElementById('dimCompletedToggle').addEventListener('change', (e) => {
-      dimCompleted = e.target.checked;
-      renderCanvas();
-    });
+    // =========================================================================
+    // 9. ADD NEW PATTERN MODAL (BLANK GRID & JSON IMPORT)
+    // =========================================================================
+    const addPatternModal = document.getElementById("addPatternModal");
 
-    document.getElementById('undoBtn').addEventListener('click', performUndo);
+    function openAddModal() {
+      addPatternModal.classList.add("open");
+    }
 
-    document.getElementById('clearSpotlightBtn').addEventListener('click', () => {
-      spotlightColor = null;
-      updateStatsAndLegend();
-      renderCanvas();
-    });
-    document.getElementById('resetSpotlightSideBtn').addEventListener('click', () => {
-      spotlightColor = null;
-      updateStatsAndLegend();
-      renderCanvas();
-    });
+    function closeAddModal() {
+      addPatternModal.classList.remove("open");
+    }
 
-    // Keyboard shortcut Ctrl/Cmd + Z for Undo
-    window.addEventListener('keydown', (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        performUndo();
+    document.getElementById("openAddModalBtn").onclick = openAddModal;
+    document.getElementById("closeAddModalBtn").onclick = closeAddModal;
+    document.getElementById("cancelAddBlankBtn").onclick = closeAddModal;
+    document.getElementById("cancelAddJsonBtn").onclick = closeAddModal;
+
+    document.getElementById("addTabBlank").onclick = () => {
+      document.getElementById("addTabBlank").classList.add("active");
+      document.getElementById("addTabJson").classList.remove("active");
+      document.getElementById("addBlankPane").classList.remove("hidden");
+      document.getElementById("addJsonPane").classList.add("hidden");
+    };
+
+    document.getElementById("addTabJson").onclick = () => {
+      document.getElementById("addTabJson").classList.add("active");
+      document.getElementById("addTabBlank").classList.remove("active");
+      document.getElementById("addJsonPane").classList.remove("hidden");
+      document.getElementById("addBlankPane").classList.add("hidden");
+    };
+
+    document.getElementById("createBlankPatternBtn").onclick = () => {
+      const title = document.getElementById("newTitleInput").value.trim() || "새 커스텀 도안";
+      const width = Math.min(80, Math.max(10, parseInt(document.getElementById("newWidthInput").value, 10) || 30));
+      const height = Math.min(80, Math.max(10, parseInt(document.getElementById("newHeightInput").value, 10) || 30));
+      const fabric = document.getElementById("newFabricInput").value.trim() || "14ct Aida";
+      const category = document.getElementById("newCategoryInput").value.trim() || "커스텀";
+
+      const cmW = ((width / 14) * 2.54).toFixed(1);
+      const cmH = ((height / 14) * 2.54).toFixed(1);
+
+      const newPat = {
+        id: "custom_" + Date.now(),
+        title,
+        category,
+        fabric,
+        sizeCm: `약 ${cmW} × ${cmH} cm`,
+        width,
+        height,
+        repeatable: false,
+        palette: [
+          { code: "A", dmc: "310", name: "Black (검정)", hex: "#1a1a1a", symbol: "●", symbolColor: "#ffffff" },
+          { code: "B", dmc: "BLANC", name: "White (흰색)", hex: "#ffffff", symbol: "·", symbolColor: "#1a1a1a" },
+          { code: "C", dmc: "666", name: "Bright Red (빨강)", hex: "#e11d48", symbol: "◆", symbolColor: "#ffffff" },
+          { code: "D", dmc: "743", name: "Yellow (노랑)", hex: "#f2ca38", symbol: "★", symbolColor: "#1a1a1a" },
+          { code: "E", dmc: "702", name: "Kelly Green (초록)", hex: "#22a06b", symbol: "△", symbolColor: "#ffffff" },
+          { code: "F", dmc: "797", name: "Royal Blue (파랑)", hex: "#2563eb", symbol: "X", symbolColor: "#ffffff" },
+          { code: "G", dmc: "209", name: "Medium Purple (보라)", hex: "#a47ab8", symbol: "+", symbolColor: "#1f1230" },
+          { code: "H", dmc: "3713", name: "Pale Pink (연분홍)", hex: "#f6ccd2", symbol: "◇", symbolColor: "#1a1a1a" }
+        ],
+        grid: Array.from({ length: height }, () => ".".repeat(width))
+      };
+
+      customPatterns.push(newPat);
+      saveStore();
+      closeAddModal();
+      document.getElementById("newTitleInput").value = "";
+      showToast("새 도안이 생성되었습니다! 바로 편집해 보세요.");
+      openTracker(newPat.id, true);
+    };
+
+    function addPatternFromJsonText(text) {
+      try {
+        const obj = JSON.parse(text);
+        if (!obj || !obj.title || !Array.isArray(obj.grid) || !Array.isArray(obj.palette) || obj.grid.length === 0) {
+          throw new Error("필수 필드(title, palette, grid)가 누락되었습니다.");
+        }
+        const height = obj.grid.length;
+        const width = obj.grid[0].length;
+        const newPat = {
+          id: "custom_" + Date.now(),
+          title: String(obj.title),
+          category: obj.category || "가져온 도안",
+          fabric: obj.fabric || "14ct Aida",
+          sizeCm: obj.sizeCm || `약 ${((width / 14) * 2.54).toFixed(1)} × ${((height / 14) * 2.54).toFixed(1)} cm`,
+          width,
+          height,
+          repeatable: Boolean(obj.repeatable),
+          palette: obj.palette,
+          grid: obj.grid,
+          ...(obj.backstitchVariants ? { backstitchVariants: obj.backstitchVariants } : {})
+        };
+        customPatterns.push(newPat);
+        saveStore();
+        closeAddModal();
+        document.getElementById("jsonPatternTextarea").value = "";
+        renderLibrary();
+        showToast(`[${newPat.title}] 도안이 보관함에 추가되었습니다!`);
+      } catch (err) {
+        showToast("올바른 도안 JSON 형식이 아닙니다.");
       }
-    });
+    }
+
+    document.getElementById("importJsonPatternBtn").onclick = () => {
+      addPatternFromJsonText(document.getElementById("jsonPatternTextarea").value);
+    };
+
+    const uploadPatternJsonInput = document.getElementById("uploadPatternJsonInput");
+    document.getElementById("uploadPatternJsonBtn").onclick = () => uploadPatternJsonInput.click();
+    uploadPatternJsonInput.onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        document.getElementById("jsonPatternTextarea").value = ev.target.result;
+        uploadPatternJsonInput.value = "";
+      };
+      reader.readAsText(file);
+    };
 
     // =========================================================================
-    // 8. BACKUP EXPORT / IMPORT & RESET MODAL
+    // 10. BACKUP EXPORT / IMPORT & CONFIRM MODAL
     // =========================================================================
-    document.getElementById('exportBtn').addEventListener('click', () => {
+    document.getElementById("libExportAllBtn").onclick = () => {
       const payload = {
-        app: 'cat-cross-stitch-50x50',
+        app: "crossStitchLibrary",
         version: 1,
         exportedAt: new Date().toISOString(),
-        completed: Array.from(completedSet),
-        patternRows: patternGrid.map(r => r.join('')),
+        customPatterns,
+        progressMap
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const dateStr = new Date().toISOString().slice(0, 10);
-      a.href = url;
-      a.download = `젖소고양이_십자수_백업_${dateStr}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('진행 상황 백업 파일이 저장되었습니다.');
-    });
+      downloadJson(payload, `십자수_보관함_전체백업_${new Date().toISOString().slice(0, 10)}.json`);
+      showToast("전체 보관함 백업 파일이 저장되었습니다.");
+    };
 
-    const importFileInput = document.getElementById('importFileInput');
-    document.getElementById('importBtn').addEventListener('click', () => importFileInput.click());
-    importFileInput.addEventListener('change', (e) => {
+    const libImportFileInput = document.getElementById("libImportFileInput");
+    document.getElementById("libImportAllBtn").onclick = () => libImportFileInput.click();
+    libImportFileInput.onchange = (e) => {
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = (ev) => {
         try {
           const parsed = JSON.parse(ev.target.result);
-          if (!Array.isArray(parsed.completed)) throw new Error('Invalid format');
-          pushUndoSnapshot();
-          completedSet = new Set(parsed.completed);
-          if (Array.isArray(parsed.patternRows) && parsed.patternRows.length === GRID_SIZE) {
-            patternGrid = parsed.patternRows.map(r => r.split(''));
+          if (parsed.app === "crossStitchLibrary" && parsed.progressMap) {
+            if (Array.isArray(parsed.customPatterns)) customPatterns = parsed.customPatterns;
+            progressMap = parsed.progressMap;
+          } else if (parsed.version === 2 && parsed.patterns) {
+            if (parsed.patterns.cat) {
+              progressMap.cat = { completed: parsed.patterns.cat.completed || [], editedGrid: parsed.patterns.cat.patternRows || null, variant: null, backstitchDone: false, completedCount: 0 };
+            }
+            if (parsed.patterns.emblem) {
+              progressMap.emblem = { completed: parsed.patterns.emblem.completed || [], editedGrid: parsed.patterns.emblem.patternRows || null, variant: parsed.patterns.emblem.snowflakeMode || "backstitch", backstitchDone: Boolean(parsed.patterns.emblem.backstitchDone), completedCount: Number(parsed.patterns.emblem.completedCount) || 0 };
+            }
+          } else {
+            throw new Error("Invalid backup");
           }
-          saveState();
-          updateStatsAndLegend();
-          renderCanvas();
-          showToast('백업 파일을 성공적으로 불러왔습니다.');
+          saveStore();
+          renderLibrary();
+          showToast("백업 파일을 성공적으로 불러왔습니다.");
         } catch (err) {
-          showToast('올바른 백업 JSON 파일이 아닙니다.');
+          showToast("올바른 백업 JSON 파일이 아닙니다.");
         } finally {
-          importFileInput.value = '';
+          libImportFileInput.value = "";
         }
       };
       reader.readAsText(file);
+    };
+
+    document.getElementById("exportPatternJsonBtn").onclick = () => {
+      const pattern = getPatternById(activePatternId);
+      if (!pattern) return;
+      const exported = {
+        ...pattern,
+        grid: getEffectiveGrid(pattern).map(r => r.join(""))
+      };
+      downloadJson(exported, `${pattern.title.replace(/\s+/g, "_")}_도안.json`);
+      showToast("현재 도안이 JSON 파일로 저장되었습니다.");
+    };
+
+    function downloadJson(obj, filename) {
+      const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // Confirmation Modal
+    const confirmModal = document.getElementById("confirmModal");
+    function openConfirm(title, msg, okText, onOk) {
+      document.getElementById("confirmTitle").textContent = title;
+      document.getElementById("confirmMessage").textContent = msg;
+      document.getElementById("confirmOkBtn").textContent = okText;
+      pendingConfirmAction = onOk;
+      confirmModal.classList.add("open");
+    }
+    document.getElementById("confirmCancelBtn").onclick = () => {
+      confirmModal.classList.remove("open");
+      pendingConfirmAction = null;
+    };
+    document.getElementById("confirmOkBtn").onclick = () => {
+      confirmModal.classList.remove("open");
+      if (pendingConfirmAction) pendingConfirmAction();
+      pendingConfirmAction = null;
+    };
+
+    // =========================================================================
+    // 11. EVENT LISTENERS
+    // =========================================================================
+    document.querySelectorAll(".filter-tab").forEach(tab => {
+      tab.onclick = () => {
+        libFilter = tab.dataset.filter;
+        document.querySelectorAll(".filter-tab").forEach(t => t.classList.remove("active"));
+        tab.classList.add("active");
+        renderLibrary();
+      };
     });
 
-    // Custom Modal for Reset
-    const confirmModal = document.getElementById('confirmModal');
-    document.getElementById('resetProgressBtn').addEventListener('click', () => {
-      confirmModal.classList.remove('hidden');
-      confirmModal.classList.add('flex');
+    document.getElementById("libSearchInput").oninput = (e) => {
+      libSearch = e.target.value;
+      renderLibrary();
+    };
+
+    document.getElementById("backToLibraryBtn").onclick = openLibrary;
+    document.getElementById("quickPatternSelect").onchange = (e) => openTracker(e.target.value);
+
+    document.getElementById("modeCheckBtn").onclick = () => setInteractionMode("check");
+    document.getElementById("modePanBtn").onclick = () => setInteractionMode("pan");
+    document.getElementById("modeEditBtn").onclick = () => setInteractionMode("edit");
+
+    document.querySelectorAll(".view-mode-btn").forEach(btn => {
+      btn.onclick = () => {
+        viewMode = btn.dataset.view;
+        document.querySelectorAll(".view-mode-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        renderCanvas();
+      };
     });
-    document.getElementById('modalCancelBtn').addEventListener('click', () => {
-      confirmModal.classList.add('hidden');
-      confirmModal.classList.remove('flex');
-    });
-    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
-      pushUndoSnapshot();
-      completedSet.clear();
-      saveState();
-      updateStatsAndLegend();
+
+    document.getElementById("zoomInBtn").onclick = () => setZoom(zoomPercent + 20);
+    document.getElementById("zoomOutBtn").onclick = () => setZoom(zoomPercent - 20);
+    document.getElementById("zoomFitBtn").onclick = fitZoomToViewport;
+    document.getElementById("undoBtn").onclick = performUndo;
+    document.getElementById("dimCompletedToggle").onchange = (e) => { dimCompleted = e.target.checked; renderCanvas(); };
+
+    function clearSpotlight() {
+      spotlightCode = null;
+      updateTrackerStatsAndLegend();
       renderCanvas();
-      confirmModal.classList.add('hidden');
-      confirmModal.classList.remove('flex');
-      showToast('체크 기록이 초기화되었습니다.');
+    }
+    document.getElementById("clearSpotlightBtn").onclick = clearSpotlight;
+    document.getElementById("resetSpotlightSideBtn").onclick = (e) => { e.stopPropagation(); clearSpotlight(); };
+
+    document.getElementById("repeatDecBtn").onclick = () => {
+      const p = getPatternById(activePatternId);
+      if (!p) return;
+      const prog = getOrCreateProgress(p);
+      prog.completedCount = Math.max(0, (prog.completedCount || 0) - 1);
+      saveStore();
+      updateSpecialControls();
+    };
+    document.getElementById("repeatIncBtn").onclick = () => {
+      const p = getPatternById(activePatternId);
+      if (!p) return;
+      const prog = getOrCreateProgress(p);
+      prog.completedCount = (prog.completedCount || 0) + 1;
+      saveStore();
+      updateSpecialControls();
+      showToast(`완성 ${prog.completedCount}회 기록됨!`);
+    };
+
+    document.getElementById("backstitchDoneCheckbox").onchange = (e) => {
+      const p = getPatternById(activePatternId);
+      if (!p) return;
+      getOrCreateProgress(p).backstitchDone = e.target.checked;
+      saveStore();
+      renderCanvas();
+    };
+
+    document.getElementById("resetProgressBtn").onclick = () => {
+      const p = getPatternById(activePatternId);
+      if (!p) return;
+      openConfirm(
+        `[${p.title}] 체크만 초기화할까요?`,
+        "현재 도안의 완료 체크만 지워집니다. 완성 개수와 다른 도안의 기록은 그대로 유지됩니다.",
+        "초기화하기",
+        () => {
+          pushUndoSnapshot();
+          const prog = getOrCreateProgress(p);
+          prog.completed = [];
+          prog.backstitchDone = false;
+          saveStore();
+          updateTrackerUI();
+          showToast("현재 도안의 체크가 초기화되었습니다.");
+        }
+      );
+    };
+
+    document.getElementById("legendToggleHeader").onclick = () => {
+      if (window.innerWidth >= 1024) return;
+      const list = document.getElementById("colorKeyList");
+      const chev = document.getElementById("mobileLegendChevron");
+      const collapsed = list.classList.toggle("collapsed");
+      chev.textContent = collapsed ? "▶" : "▼";
+    };
+
+    window.addEventListener("keydown", (e) => {
+      if (currentView === "tracker" && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        performUndo();
+      }
     });
 
-    // Toast Helper
+    window.addEventListener("resize", () => {
+      if (currentView === "tracker") renderCanvas();
+    });
+
     let toastTimer = null;
     function showToast(msg) {
-      const toast = document.getElementById('toast');
-      document.getElementById('toastInner').textContent = msg;
-      toast.classList.remove('opacity-0');
-      toast.classList.add('opacity-100');
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove('opacity-100');
-        toast.classList.add('opacity-0');
-      }, 2200);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
     }
 
     // =========================================================================
-    // 9. INITIALIZE
+    // 12. INITIALIZE
     // =========================================================================
-    window.addEventListener('resize', () => renderCanvas());
-
-    loadState();
-    buildEditPalette();
-    updateStatsAndLegend();
-    updateUndoButton();
-
-    // Auto-fit nicely on initial load for smaller screens
-    if (window.innerWidth < 768) {
-      setZoom(80);
-    } else {
-      renderCanvas();
-    }
+    loadStore();
+    openLibrary();
   </script>
 </body>
 </html>
