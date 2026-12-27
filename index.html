@@ -1477,7 +1477,8 @@
       },
       {
         id: "emblem",
-        title: "오로라 행성 엠블럼",
+        title: "오로라 엠블럼",
+        revision: 2, // 격자를 바꾸면 +1: 옛 좌표의 체크/편집 기록을 보관 처리
         category: "키링 · 미니",
         fabric: "14ct/16ct Aida",
         sizeCm: "약 5 × 5 cm",
@@ -1495,32 +1496,32 @@
         grid: [
           "..............................",
           "..............................",
-          "...........VVVVVVVM...........",
-          "........VVV......MMV..........",
-          "......VV....O...MMASV.........",
-          ".....V..O...W...MMASSV........",
-          "....V..OMO..W..MMAASSSV.......",
-          "...V....O...W.MMAAASSSOV......",
-          "...V.......MWMMAAASSSOOOV.....",
-          "..V.....MMMWWMMAAASSSOOV......",
-          "..V...MMAAWWWWAAASSSOO.V......",
-          "..V..MAASSWWWWWWSSOO...V.MM...",
-          "..V.MAASSSWWWWSSOO....VVMMMV..",
-          "..V.MAASS..WW..O.....M........",
-          "..V.MAAS...WW.......MA........",
-          "..V..MAS...W.......MAA........",
-          "..V...MA...W.....MMAAS........",
-          "..V....M........MMAASS........",
-          "...V...........MMAAASS.....V..",
-          "...V.........MMAAASSS.....V...",
-          "..MV.......MMAAASSS..O....V...",
-          ".MMV.....MMAAASSS...OMO..V....",
-          ".MVV...MMAAASSS......O..V.....",
-          "..VVVMMAAASSS..MMM.....V......",
-          "....VVVVV....MMAAAM...V.......",
-          "......VV...MMAASSSAMVV........",
-          "........VVV.MAAAAAMV..........",
-          "...........VVVVVVVV...........",
+          "................MM............",
+          "...........VVVVVMAM...........",
+          ".........VV...M..MASM.........",
+          ".......A.........MASAM........",
+          "......AMA...V...MMASSAV.......",
+          ".....V.A....V.MMAASSSAMV......",
+          "....V.M.MMA.V.MAASSOSAM.V.....",
+          "....V...MASWVWAASSOOSAM.V.....",
+          "...V..MAASWMVMWSSOOSAAM..V....",
+          "...V.MAASVVVVVVVOSAAMM..MV.V..",
+          "..V..MAASSWMVMWSAAMM....MMV.V.",
+          "..V..MAASOSWVWAMM...M..MMAV.V.",
+          "..V..MAASOMMV........MM....V..",
+          "..V...MASMM.V.....MMMAA.......",
+          "..V....MAMM.V.MMMMAAASS.......",
+          "..V.......MMMMMAAAASSSO.......",
+          "..V......MMMAAAASSSOOVV...V...",
+          "..VV...MMAAAASSSOOVVV....V....",
+          ".V.V..MAAASSSOOVVV...A...V....",
+          ".V..VMASSOVVVVV...M.AMA.V.....",
+          "..VVVVVVVV...........A..V.....",
+          ".....VMM...MMMMMM......V......",
+          "......VMM.MMWWWWMMMM..V.......",
+          ".......VVMAAAWWAWWWMVV........",
+          ".........VVAAAAAAAVV..........",
+          "...........VVVVVVV............",
           "..............................",
           ".............................."
         ],
@@ -1532,16 +1533,19 @@
           ],
           backstitchColor: "#5c184e",
           backstitchLabel: "DMC 550 눈송이 백스티치 (1~2가닥) 완료",
-          // Crisp 8-arm snowflake snapped to exact integer grid corners centered at (26, 16)
+          // 6-arm snowflake snapped to integer grid corners, centered at (25, 16)
           backstitchLines: [
-            [26, 14, 26, 18],
-            [24, 16, 28, 16],
-            [24, 14, 28, 18],
-            [28, 14, 24, 18],
-            [25, 14, 26, 15], [27, 14, 26, 15],
-            [25, 18, 26, 17], [27, 18, 26, 17],
-            [24, 15, 25, 16], [24, 17, 25, 16],
-            [28, 15, 27, 16], [28, 17, 27, 16]
+            [25, 14, 25, 18],
+            [23, 15, 27, 17],
+            [23, 17, 27, 15],
+            [24, 14, 25, 15],
+            [26, 14, 25, 15],
+            [24, 18, 25, 17],
+            [26, 18, 25, 17],
+            [23, 16, 24, 15],
+            [23, 16, 24, 17],
+            [27, 16, 26, 15],
+            [27, 16, 26, 17]
           ],
           // 3x3 full-stitch snowflake centered at (25, 16)
           fullStitchCells: [
@@ -1620,10 +1624,35 @@
           editedGrid: null,
           variant: pattern.backstitchVariants ? pattern.backstitchVariants.defaultVariant : null,
           backstitchDone: false,
-          completedCount: 0
+          completedCount: 0,
+          revision: pattern.revision || 1
         };
       }
       return progressMap[pattern.id];
+    }
+
+    // 기본 도안의 격자가 바뀌면 옛 좌표 기록은 archived에 보관하고 새로 시작 (완성 개수는 유지)
+    function syncPatternRevisions() {
+      let changed = false;
+      DEFAULT_PATTERNS.forEach(pattern => {
+        const prog = progressMap[pattern.id];
+        const revision = pattern.revision || 1;
+        if (!prog || (prog.revision || 1) === revision) return;
+        if ((prog.completed && prog.completed.length) || prog.editedGrid || prog.backstitchDone) {
+          prog.archived = {
+            revision: prog.revision || 1,
+            completed: prog.completed,
+            editedGrid: prog.editedGrid,
+            backstitchDone: prog.backstitchDone
+          };
+        }
+        prog.completed = [];
+        prog.editedGrid = null;
+        prog.backstitchDone = false;
+        prog.revision = revision;
+        changed = true;
+      });
+      return changed;
     }
 
     function getEffectiveGrid(pattern) {
@@ -2794,6 +2823,7 @@
           } else {
             throw new Error("Invalid backup");
           }
+          syncPatternRevisions();
           saveStore();
           renderLibrary();
           showToast("백업 파일을 성공적으로 불러왔습니다.");
@@ -2970,6 +3000,7 @@
     // 12. INITIALIZE
     // =========================================================================
     loadStore();
+    if (syncPatternRevisions()) saveStore();
     openLibrary();
   </script>
 </body>
