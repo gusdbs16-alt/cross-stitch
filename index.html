@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>식빵 굽는 젖소 고양이 · 50×50 십자수 도안 트래커</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Noto Sans KR"', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            studio: {
+              bg: '#faf8f5',
+              card: '#ffffff',
+              border: '#e7e2da',
+              ink: '#2d2a26',
+              muted: '#736c64',
+              accent: '#c26d48',
+              accentHover: '#a85a38',
+              mint: '#10b981',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background-color: #faf8f5;
+      color: #2d2a26;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbars */
+    .canvas-scroll::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    .canvas-scroll::-webkit-scrollbar-track {
+      background: #f1ede6;
+      border-radius: 8px;
+    }
+    .canvas-scroll::-webkit-scrollbar-thumb {
+      background: #cfc7bc;
+      border-radius: 8px;
+      border: 2px solid #f1ede6;
+    }
+    .canvas-scroll::-webkit-scrollbar-thumb:hover {
+      background: #b5aba0;
+    }
+    .touch-none-canvas {
+      touch-action: none;
+    }
+    .touch-pan-canvas {
+      touch-action: pan-x pan-y;
+    }
+  </style>
+</head>
+<body class="font-sans min-h-screen flex flex-col selection:bg-amber-200 selection:text-stone-900">
+
+  <!-- Top Header -->
+  <header class="bg-white border-b border-studio-border sticky top-0 z-30 shadow-sm">
+    <div class="max-w-[1440px] mx-auto px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-center text-xl shrink-0">
+          🐱
+        </div>
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-base sm:text-lg font-bold tracking-tight text-studio-ink">
+              식빵 굽는 젖소 고양이
+            </h1>
+            <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-stone-100 text-studio-muted border border-stone-200">
+              50×50 · 14ct 약 9.1×9.1cm
+            </span>
+          </div>
+          <div class="flex items-center gap-2 mt-0.5 text-xs text-studio-muted">
+            <span id="saveStatusBadge" class="inline-flex items-center gap-1 text-emerald-700 font-medium">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+              자동 저장됨
+            </span>
+            <span>·</span>
+            <span>정중앙 (25, 25)부터 시작 추천</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Progress -->
+      <div class="flex items-center gap-4 sm:min-w-[280px]">
+        <div class="flex-1">
+          <div class="flex items-baseline justify-between text-xs mb-1">
+            <span class="font-semibold text-studio-ink">전체 진행률</span>
+            <span class="text-studio-muted">
+              <strong id="totalDoneText" class="text-studio-ink font-bold">0</strong> / <span id="totalStitchesText">0</span>코
+              (<span id="totalPercentText" class="text-emerald-600 font-bold">0.0%</span>)
+            </span>
+          </div>
+          <div class="w-full h-2.5 bg-stone-200 rounded-full overflow-hidden">
+            <div id="totalProgressBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-[1440px] w-full mx-auto p-3 sm:p-4 lg:p-5 grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+    <!-- Left Column: Toolbar + Interactive Canvas -->
+    <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-3 min-w-0">
+
+      <!-- Control Toolbar -->
+      <div class="bg-white border border-studio-border rounded-2xl p-2.5 sm:p-3 shadow-sm flex flex-wrap items-center justify-between gap-2.5">
+
+        <!-- Interaction Mode Toggle -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200">
+            <button id="modeCheckBtn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-studio-ink shadow-sm">
+              <span>✓</span> 체크 모드
+            </button>
+            <button id="modePanBtn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-studio-muted hover:text-studio-ink">
+              <span>✋</span> 이동(손바닥)
+            </button>
+            <button id="modeEditBtn" type="button"
+              class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-studio-muted hover:text-studio-ink">
+              <span>✎</span> 도안 미세 수정
+            </button>
+          </div>
+        </div>
+
+        <!-- View Mode Toggle -->
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <div class="inline-flex rounded-xl bg-stone-100 p-1 border border-stone-200">
+            <button data-view="color" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-studio-ink shadow-sm">
+              기호+색상
+            </button>
+            <button data-view="bw" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-studio-muted hover:text-studio-ink">
+              흑백 기호
+            </button>
+            <button data-view="preview" class="view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-studio-muted hover:text-studio-ink">
+              완성 미리보기
+            </button>
+          </div>
+        </div>
+
+        <!-- Zoom & Quick Actions -->
+        <div class="flex items-center gap-2 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
+          <div class="flex items-center gap-1.5 bg-stone-50 border border-stone-200 rounded-xl px-2 py-1">
+            <button id="zoomOutBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-stone-200 flex items-center justify-center font-bold text-stone-700 transition" title="축소">−</button>
+            <input id="zoomSlider" type="range" min="60" max="260" step="10" value="110" class="w-20 sm:w-24 accent-amber-600 cursor-pointer" />
+            <button id="zoomInBtn" type="button" class="w-7 h-7 rounded-lg hover:bg-stone-200 flex items-center justify-center font-bold text-stone-700 transition" title="확대">+</button>
+            <span id="zoomLabel" class="text-xs font-semibold text-stone-600 w-10 text-center">110%</span>
+            <button id="zoomFitBtn" type="button" class="text-xs font-medium px-2 py-1 rounded-lg bg-white border border-stone-200 hover:bg-stone-100 text-stone-700 transition">
+              맞춤
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <button id="undoBtn" type="button" disabled
+              class="px-2.5 py-1.5 rounded-xl text-xs font-semibold border border-stone-200 bg-white text-stone-700 hover:bg-stone-50 disabled:opacity-40 disabled:cursor-not-allowed transition flex items-center gap-1">
+              <span>↩</span> 되돌리기
+            </button>
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-medium border border-stone-200 bg-white text-stone-700 cursor-pointer select-none hover:bg-stone-50">
+              <input id="dimCompletedToggle" type="checkbox" class="rounded accent-emerald-600" />
+              <span>완료 칸 흐리게</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Optional Edit Palette Bar (Visible only in Edit Mode) -->
+      <div id="editPaletteBar" class="hidden bg-amber-50 border border-amber-200 rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2 text-xs text-amber-900 font-medium">
+          <span class="px-2 py-0.5 rounded-md bg-amber-200/80 font-bold">도안 수정 모드</span>
+          <span>칠할 색상을 고른 뒤 격자를 클릭/드래그하세요.</span>
+        </div>
+        <div id="editColorButtons" class="flex items-center gap-1.5 flex-wrap"></div>
+      </div>
+
+      <!-- Coordinate Inspector & Spotlight Banner -->
+      <div class="bg-white border border-studio-border rounded-2xl px-3.5 py-2 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <span class="font-semibold text-studio-muted">좌표</span>
+          <span id="coordDisplay" class="font-mono font-bold text-studio-ink bg-stone-100 px-2 py-0.5 rounded-md border border-stone-200">
+            X: --, Y: --
+          </span>
+          <span id="cellInfoDisplay" class="text-studio-muted">
+            격자 위에 마우스를 올리거나 칸을 터치해 보세요
+          </span>
+        </div>
+        <div id="spotlightBanner" class="hidden items-center gap-2 bg-amber-100 text-amber-900 px-2.5 py-1 rounded-lg font-semibold">
+          <span id="spotlightBannerText">색상 강조 중</span>
+          <button id="clearSpotlightBtn" type="button" class="underline hover:text-amber-700">해제</button>
+        </div>
+      </div>
+
+      <!-- Canvas Container -->
+      <div id="canvasViewport" class="bg-white border border-studio-border rounded-2xl shadow-sm overflow-auto canvas-scroll relative flex items-start justify-start p-3 sm:p-5"
+           style="max-height: 74vh; min-height: 420px;">
+        <div class="mx-auto my-auto inline-block">
+          <canvas id="patternCanvas" class="block select-none touch-none-canvas cursor-crosshair rounded-lg"></canvas>
+        </div>
+      </div>
+
+      <!-- Helpful Tips Footer under Canvas -->
+      <div class="text-xs text-studio-muted px-1 flex flex-wrap items-center justify-between gap-2">
+        <span>💡 <strong>팁:</strong> 체크 모드에서 드래그하면 여러 칸을 한 번에 체크/해제할 수 있습니다. 모바일에서 화면을 옮길 땐 <strong>이동(손바닥)</strong> 모드를 켜주세요.</span>
+        <span>우측 색상표에서 실 번호를 클릭하면 해당 색상만 밝게 강조됩니다.</span>
+      </div>
+    </section>
+
+    <!-- Right Column: DMC Color Key & Backup Controls -->
+    <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-3">
+
+      <!-- DMC Color Key Card -->
+      <div class="bg-white border border-studio-border rounded-2xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-sm font-bold text-studio-ink">DMC 색상표 · 색상 강조</h2>
+            <p class="text-[11px] text-studio-muted mt-0.5">색상을 클릭하면 해당 실만 강조됩니다</p>
+          </div>
+          <button id="resetSpotlightSideBtn" type="button" class="hidden text-xs font-semibold text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 px-2 py-1 rounded-lg transition">
+            전체 보기
+          </button>
+        </div>
+
+        <div id="colorKeyList" class="flex flex-col gap-2">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Data Safety / Backup Card -->
+      <div class="bg-white border border-studio-border rounded-2xl p-4 shadow-sm">
+        <h2 class="text-sm font-bold text-studio-ink mb-2.5">진행 상황 관리</h2>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="exportBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 transition flex items-center justify-center gap-1.5">
+            <span>💾</span> 백업 저장
+          </button>
+          <button id="importBtn" type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-800 border border-stone-200 transition flex items-center justify-center gap-1.5">
+            <span>📂</span> 불러오기
+          </button>
+          <input id="importFileInput" type="file" accept=".json" class="hidden" />
+        </div>
+        <button id="resetProgressBtn" type="button"
+          class="mt-2 w-full px-3 py-2 rounded-xl text-xs font-semibold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+          체크 초기화
+        </button>
+      </div>
+    </aside>
+  </main>
+
+  <!-- Custom Confirmation Modal (Never uses window.confirm/alert) -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[2px] p-4">
+    <div class="bg-white border border-studio-border rounded-2xl max-w-sm w-full p-5 shadow-xl">
+      <h3 id="modalTitle" class="text-base font-bold text-studio-ink mb-2">체크 기록을 초기화할까요?</h3>
+      <p id="modalMessage" class="text-xs text-studio-muted leading-relaxed mb-5">
+        지금까지 체크한 모든 완료 표시가 지워집니다. 필요하다면 먼저 [백업 저장]으로 파일로 저장해 두세요.
+      </p>
+      <div class="flex items-center justify-end gap-2">
+        <button id="modalCancelBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-stone-100 hover:bg-stone-200 text-stone-700 transition">
+          취소
+        </button>
+        <button id="modalConfirmBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 hover:bg-rose-700 text-white transition">
+          초기화하기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-opacity duration-200">
+    <div id="toastInner" class="bg-stone-900 text-white text-xs font-medium px-4 py-2.5 rounded-full shadow-lg">
+      알림 메시지
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. EXACT 50x50 PATTERN DATA & DMC LEGEND
+    // =========================================================================
+    const GRID_SIZE = 50;
+    const STORAGE_KEY = 'cat_cross_stitch_50x50_v1';
+
+    const LEGEND = {
+      K: { code: 'K', dmc: 'DMC 310', name: 'Black (검정)', symbol: '●', cellBg: '#1c1c1e', symbolColor: '#ffffff', threadHex: '#1a1a1a' },
+      W: { code: 'W', dmc: 'DMC BLANC', name: 'White (흰색)', symbol: '·', cellBg: '#ffffff', symbolColor: '#333333', threadHex: '#f8f9fa' },
+      D: { code: 'D', dmc: 'DMC 317 (413 대체)', name: 'Dark Gray (어두운 회색)', symbol: 'X', cellBg: '#6c7075', symbolColor: '#ffffff', threadHex: '#666b70' },
+      P: { code: 'P', dmc: 'DMC 762', name: 'Pearl Gray (연회색)', symbol: '△', cellBg: '#e5e7eb', symbolColor: '#222222', threadHex: '#d9dde2' },
+      L: { code: 'L', dmc: 'DMC 415', name: 'Light Gray (밝은 회색)', symbol: '+', cellBg: '#c7ccd1', symbolColor: '#1f2937', threadHex: '#bcc2c8' },
+      N: { code: 'N', dmc: 'DMC 3713', name: 'Pale Pink (연분홍)', symbol: '◆', cellBg: '#f9d6da', symbolColor: '#333333', threadHex: '#f7cfd5' },
+      Y: { code: 'Y', dmc: 'DMC 743', name: 'Yellow (노랑)', symbol: '★', cellBg: '#f6d54a', symbolColor: '#1f2937', threadHex: '#f4cf3e' },
+      S: { code: 'S', dmc: 'DMC 3799', name: 'Charcoal Shadow (그림자)', symbol: '#', cellBg: '#3b3e42', symbolColor: '#ffffff', threadHex: '#34373b' },
+    };
+    const LEGEND_ORDER = ['K', 'W', 'D', 'P', 'L', 'N', 'Y', 'S'];
+
+    const DEFAULT_PATTERN_ROWS = [
+      "..................................................",
+      "..................................................",
+      "..................................................",
+      "..................................................",
+      "..................................................",
+      "..................................................",
+      ".....................K............................",
+      "....................KWK...........................",
+      "...................KPNKK..........................",
+      "...KK.............KKNNNP.DDDDDDKK.................",
+      "...DPKKK..........KNNNNWKPPPPPWPKKK...............",
+      ".....NKKKK.DDDDDDKKNNNNWKKKKKDWPKKKKK.............",
+      ".....NNDKKKDDDDDDKNNNNNWKKKKDWWPPKKKKK............",
+      ".....DNNKKKKKKKKKKNNNNNWKKKDWPPPPPKKKKKK..........",
+      "......PNKKKKKKKKKKNNNNNWKKKDDDDKKKKKKKKKK.........",
+      "......PNKKKKKKKKDDDDNNNWKKKDDDKKKKKKKKKKKK........",
+      ".......KKKKPKKKKDDDDPPPPWKKKKWWKKKKKKKKKKKD.......",
+      "......DDDKWWKKKKDDDDDPLWWWKKKWWWWKKKKKKDDKKD......",
+      "......DDDWWWKKKKKKDDDDWWWWKKKWWWWWKKDDDDKKKK......",
+      ".....DDDDWWWWDDDDDDDKKKDDWDDWWWWWWWKKDDDKKKKD.....",
+      ".....DDWWWWWWWPPDDDDKKKDDWWPWWWWWWWPKDDDKKKKK.....",
+      ".....DPPWWWWWWKKKDDDDDDDWWWPWWWWWWWDDDDKKKKKKD....",
+      ".....DWYKWWWWPKKYDWWWWDWWWWPWWWWWWWWDDDDKKKKKK....",
+      "......WYKPWWWYYYDWWWWWWWWWWPWWWWWWWWPPPDKKKKKK....",
+      "......WWPPWWWNWWWWWWWWWWWLLWWWWWWPPPPWWWWKKKDD....",
+      "......PWWPWWPWWWWWWWWWWWWLLWWWWWWPPPPWWWWWDDDD....",
+      "......PLWPWWPWWWWWLLLWWWLLWWWWWWWPPPPWWWWWPPPD....",
+      ".......PNNNNWWWWWLLWLLLLWWWWWWWWWPWPWWPWWWLPPD....",
+      "........NNNNWWWWWWPWWWWWWWWWWWWWWPWWWWPWWWLPPD....",
+      ".........PPWWWWWWLLLLWWWWWWWWWWWWPWPWWPWWWLLPD....",
+      "..........LWWWWWLWWWLLLLWWWWWWWWWPWWPPPWWWWPKKD...",
+      "..........LLLLLLWWWWWWWWWWWWWWWWWPPPWWPWWWWDKKD...",
+      "..........LWWWWLLPPWWWWWWWWWWWWWPWPWWWPWWWPDKKD...",
+      "..........LWWWWWWWWPWWWWWWPPPPWWPLLPPPWWWPDKKKD...",
+      "..........LWWWWWWWLWWWWWWWPPPWPPPLLLWWWWPDDKKKD...",
+      "..........LWWWWWWWWWPPWWWWPPLLLWWWWWWWWDDDKKKKD...",
+      "..........LWWLLWWWWLLLLLWWWWWPPLWWWWWWDDDKKKKD....",
+      "..........LWWWPLWWWLLLLLWWWWWLLWWWWWWDKKKKKKD.....",
+      "..........LWWWWLLWWLLLLLLLLLLWWWWWWPKKKKKKKD......",
+      "..........DWWWWLLWWLLLLLPLLLWWWWWWDKKKKKKKD.......",
+      ".........DDWWWWWWPPWWWWWWWWWWWWWWDKKKKKKKD........",
+      "........SSSPPWWWWDPWWWWWWWWWWWWWDKKKKKKSS.........",
+      ".........SSDPWWPPDDPWWWWWWWWWPPSSSSSSSS...........",
+      "..........SSPPPDDDDPPWWWWWWPPSSSSSS...............",
+      "............SSSSSSSSSPPPPPPSSSSS..................",
+      "...................SSSSSSSS.......................",
+      "..................................................",
+      "..................................................",
+      "..................................................",
+      ".................................................."
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE
+    // =========================================================================
+    let patternGrid = DEFAULT_PATTERN_ROWS.map(row => row.split(''));
+    let completedSet = new Set(); // stores "x,y" (0-based)
+    let undoStack = [];
+    const MAX_UNDO = 40;
+
+    let interactionMode = 'check'; // 'check' | 'pan' | 'edit'
+    let viewMode = 'color';        // 'color' | 'bw' | 'preview'
+    let spotlightColor = null;     // null or legend code ('K', 'W', ...)
+    let dimCompleted = false;
+    let editBrush = 'K';           // legend code or '.' for eraser
+    let zoomPercent = 110;         // 60 ~ 260
+
+    let hoveredCell = null;        // { x, y }
+    let isPointerDown = false;
+    let dragAction = null;         // 'mark' | 'unmark' | 'paint'
+    let dragSnapshotTaken = false;
+    let lastDraggedKey = null;
+
+    // Panning state for desktop drag in Pan mode
+    let isPanning = false;
+    let panStart = { x: 0, y: 0, scrollLeft: 0, scrollTop: 0 };
+
+    // DOM references
+    const canvas = document.getElementById('patternCanvas');
+    const ctx = canvas.getContext('2d');
+    const canvasViewport = document.getElementById('canvasViewport');
+    const zoomSlider = document.getElementById('zoomSlider');
+    const zoomLabel = document.getElementById('zoomLabel');
+    const coordDisplay = document.getElementById('coordDisplay');
+    const cellInfoDisplay = document.getElementById('cellInfoDisplay');
+    const colorKeyList = document.getElementById('colorKeyList');
+    const undoBtn = document.getElementById('undoBtn');
+    const saveStatusBadge = document.getElementById('saveStatusBadge');
+
+    // =========================================================================
+    // 3. PERSISTENCE & UNDO
+    // =========================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.completed)) {
+          completedSet = new Set(parsed.completed);
+        }
+        if (Array.isArray(parsed.patternRows) && parsed.patternRows.length === GRID_SIZE) {
+          patternGrid = parsed.patternRows.map(r => r.split(''));
+        }
+      } catch (err) {
+        console.warn('저장된 데이터를 불러오는 중 오류가 발생했습니다:', err);
+      }
+    }
+
+    function saveState() {
+      try {
+        const payload = {
+          version: 1,
+          updatedAt: new Date().toISOString(),
+          completed: Array.from(completedSet),
+          patternRows: patternGrid.map(r => r.join('')),
+        };
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        flashSaveIndicator();
+      } catch (err) {
+        console.warn('저장 실패:', err);
+      }
+    }
+
+    let saveTimer = null;
+    function flashSaveIndicator() {
+      saveStatusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span> 저장 중...';
+      clearTimeout(saveTimer);
+      saveTimer = setTimeout(() => {
+        saveStatusBadge.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> 자동 저장됨';
+      }, 350);
+    }
+
+    function pushUndoSnapshot() {
+      undoStack.push({
+        completed: Array.from(completedSet),
+        patternRows: patternGrid.map(r => r.join('')),
+      });
+      if (undoStack.length > MAX_UNDO) {
+        undoStack.shift();
+      }
+      updateUndoButton();
+    }
+
+    function performUndo() {
+      if (undoStack.length === 0) return;
+      const snap = undoStack.pop();
+      completedSet = new Set(snap.completed);
+      patternGrid = snap.patternRows.map(r => r.split(''));
+      updateUndoButton();
+      saveState();
+      updateStatsAndLegend();
+      renderCanvas();
+      showToast('이전 작업으로 되돌렸습니다.');
+    }
+
+    function updateUndoButton() {
+      undoBtn.disabled = undoStack.length === 0;
+    }
+
+    // =========================================================================
+    // 4. CANVAS METRICS & CRISP HiDPI RENDERING
+    // =========================================================================
+    function getMetrics() {
+      const baseCell = 15; // px at 100%
+      const cellSize = Math.max(8, Math.round(baseCell * (zoomPercent / 100)));
+      const margin = Math.max(26, Math.round(cellSize * 1.7));
+      const gridPx = cellSize * GRID_SIZE;
+      const totalPx = gridPx + margin * 2;
+      return { cellSize, margin, gridPx, totalPx };
+    }
+
+    function renderCanvas() {
+      const { cellSize, margin, gridPx, totalPx } = getMetrics();
+      const dpr = window.devicePixelRatio || 1;
+
+      if (canvas.width !== totalPx * dpr || canvas.height !== totalPx * dpr) {
+        canvas.width = totalPx * dpr;
+        canvas.height = totalPx * dpr;
+        canvas.style.width = totalPx + 'px';
+        canvas.style.height = totalPx + 'px';
+      }
+
+      ctx.save();
+      ctx.scale(dpr, dpr);
+
+      // Clear background
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, totalPx, totalPx);
+
+      // Draw cells
+      const fontSize = Math.max(8, Math.floor(cellSize * 0.64));
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const code = patternGrid[y][x];
+          const px = margin + x * cellSize;
+          const py = margin + y * cellSize;
+          const key = `${x},${y}`;
+          const isDone = completedSet.has(key);
+
+          if (code === '.') {
+            // Empty background cell
+            if (viewMode === 'preview') {
+              ctx.fillStyle = '#f5f2eb';
+              ctx.fillRect(px, py, cellSize, cellSize);
+            }
+            continue;
+          }
+
+          const info = LEGEND[code];
+          if (!info) continue;
+
+          const isSpotlit = spotlightColor === null || spotlightColor === code;
+          let cellAlpha = 1;
+          if (!isSpotlit) {
+            cellAlpha = 0.18;
+          } else if (isDone && dimCompleted) {
+            cellAlpha = 0.28;
+          }
+
+          ctx.save();
+          ctx.globalAlpha = cellAlpha;
+
+          if (viewMode === 'preview') {
+            // Aida fabric subtle background + tiny X-stitch thread texture
+            ctx.fillStyle = '#f5f2eb';
+            ctx.fillRect(px, py, cellSize, cellSize);
+
+            const pad = Math.max(1.2, cellSize * 0.14);
+            const lw = Math.max(1.8, cellSize * 0.24);
+            ctx.lineCap = 'round';
+
+            // Subtle shadow under thread
+            ctx.strokeStyle = 'rgba(0,0,0,0.16)';
+            ctx.lineWidth = lw + 0.6;
+            ctx.beginPath();
+            ctx.moveTo(px + pad, py + pad + 0.6);
+            ctx.lineTo(px + cellSize - pad, py + cellSize - pad + 0.6);
+            ctx.moveTo(px + cellSize - pad, py + pad + 0.6);
+            ctx.lineTo(px + pad, py + cellSize - pad + 0.6);
+            ctx.stroke();
+
+            // Main thread X
+            ctx.strokeStyle = info.threadHex;
+            ctx.lineWidth = lw;
+            ctx.beginPath();
+            ctx.moveTo(px + pad, py + pad);
+            ctx.lineTo(px + cellSize - pad, py + cellSize - pad);
+            ctx.moveTo(px + cellSize - pad, py + pad);
+            ctx.lineTo(px + pad, py + cellSize - pad);
+            ctx.stroke();
+          } else {
+            // Color+Symbol OR B&W Symbol mode
+            ctx.fillStyle = viewMode === 'bw' ? '#ffffff' : info.cellBg;
+            ctx.fillRect(px, py, cellSize, cellSize);
+
+            // Crisp symbol
+            ctx.fillStyle = viewMode === 'bw' ? '#111827' : info.symbolColor;
+            drawCrispSymbol(ctx, info.symbol, px, py, cellSize, fontSize);
+          }
+
+          ctx.restore();
+
+          // Completed stitch overlay (unmistakable mint tint + diagonal check)
+          if (isDone) {
+            ctx.save();
+            ctx.fillStyle = dimCompleted ? 'rgba(16, 185, 129, 0.22)' : 'rgba(16, 185, 129, 0.36)';
+            ctx.fillRect(px, py, cellSize, cellSize);
+
+            // Subtle diagonal check stroke
+            ctx.strokeStyle = 'rgba(5, 150, 105, 0.85)';
+            ctx.lineWidth = Math.max(1.2, cellSize * 0.11);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.beginPath();
+            ctx.moveTo(px + cellSize * 0.22, py + cellSize * 0.54);
+            ctx.lineTo(px + cellSize * 0.43, py + cellSize * 0.74);
+            ctx.lineTo(px + cellSize * 0.80, py + cellSize * 0.28);
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // Spotlight highlight outline for uncompleted target cells
+          if (spotlightColor !== null && spotlightColor === code && !isDone) {
+            ctx.save();
+            ctx.strokeStyle = '#f59e0b';
+            ctx.lineWidth = Math.max(1.8, cellSize * 0.14);
+            ctx.strokeRect(px + 1, py + 1, cellSize - 2, cellSize - 2);
+            ctx.restore();
+          }
+        }
+      }
+
+      // Draw Grid Lines
+      if (viewMode !== 'preview') {
+        // Minor 1x1 lines
+        ctx.strokeStyle = '#d6d3cd';
+        ctx.lineWidth = 0.75;
+        ctx.beginPath();
+        for (let i = 0; i <= GRID_SIZE; i++) {
+          if (i % 10 === 0 || i === 25) continue;
+          const pos = margin + i * cellSize + 0.5;
+          ctx.moveTo(pos, margin);
+          ctx.lineTo(pos, margin + gridPx);
+          ctx.moveTo(margin, pos);
+          ctx.lineTo(margin + gridPx, pos);
+        }
+        ctx.stroke();
+
+        // Major 10x10 lines
+        ctx.strokeStyle = '#57534e';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        for (let i = 0; i <= GRID_SIZE; i += 10) {
+          const pos = margin + i * cellSize;
+          ctx.moveTo(pos, margin);
+          ctx.lineTo(pos, margin + gridPx);
+          ctx.moveTo(margin, pos);
+          ctx.lineTo(margin + gridPx, pos);
+        }
+        ctx.stroke();
+
+        // Red Center Lines at x=25 and y=25
+        const centerPos = margin + 25 * cellSize;
+        ctx.strokeStyle = '#dc2626';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(centerPos, margin);
+        ctx.lineTo(centerPos, margin + gridPx);
+        ctx.moveTo(margin, centerPos);
+        ctx.lineTo(margin + gridPx, centerPos);
+        ctx.stroke();
+
+        // Red Center Arrows on all 4 sides
+        drawCenterArrows(ctx, centerPos, margin, gridPx);
+      } else {
+        // Subtle outer border in preview mode
+        ctx.strokeStyle = '#d6d3cd';
+        ctx.lineWidth = 1;
+        ctx.strokeRect(margin, margin, gridPx, gridPx);
+      }
+
+      // Coordinate Labels (0, 10, 20, 30, 40, 50) on all 4 sides
+      ctx.fillStyle = '#57534e';
+      ctx.font = `600 ${Math.max(10, Math.min(13, Math.round(cellSize * 0.72)))}px Inter, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      for (let i = 0; i <= GRID_SIZE; i += 10) {
+        const pos = margin + i * cellSize;
+        // Top & Bottom
+        ctx.fillText(String(i), pos, margin * 0.45);
+        ctx.fillText(String(i), pos, margin + gridPx + margin * 0.55);
+        // Left & Right
+        ctx.fillText(String(i), margin * 0.45, pos);
+        ctx.fillText(String(i), margin + gridPx + margin * 0.55, pos);
+      }
+
+      // Hovered Cell Highlight
+      if (hoveredCell && interactionMode !== 'pan') {
+        const hx = margin + hoveredCell.x * cellSize;
+        const hy = margin + hoveredCell.y * cellSize;
+        ctx.strokeStyle = interactionMode === 'edit' ? '#d97706' : '#2563eb';
+        ctx.lineWidth = 2;
+        ctx.strokeRect(hx + 1, hy + 1, cellSize - 2, cellSize - 2);
+      }
+
+      ctx.restore();
+    }
+
+    function drawCrispSymbol(ctx, sym, px, py, size, fontSize) {
+      const cx = px + size / 2;
+      const cy = py + size / 2;
+
+      if (sym === '●') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, size * 0.25, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (sym === '·') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, Math.max(1.4, size * 0.11), 0, Math.PI * 2);
+        ctx.fill();
+      } else if (sym === '◆') {
+        const r = size * 0.26;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r, cy);
+        ctx.lineTo(cx, cy + r);
+        ctx.lineTo(cx - r, cy);
+        ctx.closePath();
+        ctx.fill();
+      } else if (sym === '△') {
+        const r = size * 0.26;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = Math.max(1.1, size * 0.09);
+        ctx.beginPath();
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx + r, cy + r * 0.85);
+        ctx.lineTo(cx - r, cy + r * 0.85);
+        ctx.closePath();
+        ctx.stroke();
+      } else if (sym === '+') {
+        const r = size * 0.24;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = Math.max(1.2, size * 0.11);
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy);
+        ctx.lineTo(cx + r, cy);
+        ctx.moveTo(cx, cy - r);
+        ctx.lineTo(cx, cy + r);
+        ctx.stroke();
+      } else if (sym === 'X') {
+        const r = size * 0.22;
+        ctx.strokeStyle = ctx.fillStyle;
+        ctx.lineWidth = Math.max(1.2, size * 0.11);
+        ctx.beginPath();
+        ctx.moveTo(cx - r, cy - r);
+        ctx.lineTo(cx + r, cy + r);
+        ctx.moveTo(cx + r, cy - r);
+        ctx.lineTo(cx - r, cy + r);
+        ctx.stroke();
+      } else {
+        ctx.font = `700 ${fontSize}px Inter, sans-serif`;
+        ctx.fillText(sym, cx, cy + 0.5);
+      }
+    }
+
+    function drawCenterArrows(ctx, centerPos, margin, gridPx) {
+      ctx.fillStyle = '#dc2626';
+      const s = 5;
+      // Top arrow
+      ctx.beginPath();
+      ctx.moveTo(centerPos, margin - 1);
+      ctx.lineTo(centerPos - s, margin - 1 - s * 1.4);
+      ctx.lineTo(centerPos + s, margin - 1 - s * 1.4);
+      ctx.closePath();
+      ctx.fill();
+      // Bottom arrow
+      ctx.beginPath();
+      ctx.moveTo(centerPos, margin + gridPx + 1);
+      ctx.lineTo(centerPos - s, margin + gridPx + 1 + s * 1.4);
+      ctx.lineTo(centerPos + s, margin + gridPx + 1 + s * 1.4);
+      ctx.closePath();
+      ctx.fill();
+      // Left arrow
+      ctx.beginPath();
+      ctx.moveTo(margin - 1, centerPos);
+      ctx.lineTo(margin - 1 - s * 1.4, centerPos - s);
+      ctx.lineTo(margin - 1 - s * 1.4, centerPos + s);
+      ctx.closePath();
+      ctx.fill();
+      // Right arrow
+      ctx.beginPath();
+      ctx.moveTo(margin + gridPx + 1, centerPos);
+      ctx.lineTo(margin + gridPx + 1 + s * 1.4, centerPos - s);
+      ctx.lineTo(margin + gridPx + 1 + s * 1.4, centerPos + s);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // =========================================================================
+    // 5. POINTER INTERACTIONS (CLICK, DRAG-CHECK, PAN, EDIT)
+    // =========================================================================
+    function getCellFromClientPoint(clientX, clientY) {
+      const rect = canvas.getBoundingClientRect();
+      const { cellSize, margin } = getMetrics();
+      const x = Math.floor((clientX - rect.left - margin) / cellSize);
+      const y = Math.floor((clientY - rect.top - margin) / cellSize);
+      if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return null;
+      return { x, y };
+    }
+
+    function updateInspector(cell) {
+      if (!cell) {
+        coordDisplay.textContent = 'X: --, Y: --';
+        cellInfoDisplay.textContent = '격자 위에 마우스를 올리거나 칸을 터치해 보세요';
+        return;
+      }
+      const code = patternGrid[cell.y][cell.x];
+      coordDisplay.textContent = `X: ${cell.x + 1}, Y: ${cell.y + 1}`;
+      if (code === '.') {
+        cellInfoDisplay.innerHTML = '<span class="text-stone-400">빈 배경 칸 (수놓지 않음)</span>';
+        return;
+      }
+      const info = LEGEND[code];
+      const isDone = completedSet.has(`${cell.x},${cell.y}`);
+      const statusBadge = isDone
+        ? '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-bold">완료됨</span>'
+        : '<span class="ml-1.5 px-1.5 py-0.5 rounded bg-stone-100 text-stone-600 font-medium">미완료</span>';
+      cellInfoDisplay.innerHTML = `
+        <span class="inline-flex items-center gap-1.5">
+          <span class="inline-flex items-center justify-center w-4 h-4 rounded text-[10px] font-bold border border-stone-300" style="background:${info.cellBg};color:${info.symbolColor}">${info.symbol}</span>
+          <strong class="text-studio-ink">${info.dmc}</strong>
+          <span class="text-studio-muted">${info.name}</span>
+          ${statusBadge}
+        </span>
+      `;
+    }
+
+    function applyCellAction(cell) {
+      if (!cell) return;
+      const key = `${cell.x},${cell.y}`;
+      if (key === lastDraggedKey) return;
+      lastDraggedKey = key;
+
+      if (interactionMode === 'check') {
+        const code = patternGrid[cell.y][cell.x];
+        if (code === '.') return;
+
+        if (!dragAction) {
+          dragAction = completedSet.has(key) ? 'unmark' : 'mark';
+        }
+
+        const currentlyDone = completedSet.has(key);
+        if (dragAction === 'mark' && !currentlyDone) {
+          if (!dragSnapshotTaken) {
+            pushUndoSnapshot();
+            dragSnapshotTaken = true;
+          }
+          completedSet.add(key);
+        } else if (dragAction === 'unmark' && currentlyDone) {
+          if (!dragSnapshotTaken) {
+            pushUndoSnapshot();
+            dragSnapshotTaken = true;
+          }
+          completedSet.delete(key);
+        }
+      } else if (interactionMode === 'edit') {
+        if (patternGrid[cell.y][cell.x] !== editBrush) {
+          if (!dragSnapshotTaken) {
+            pushUndoSnapshot();
+            dragSnapshotTaken = true;
+          }
+          patternGrid[cell.y][cell.x] = editBrush;
+          if (editBrush === '.') {
+            completedSet.delete(key);
+          }
+        }
+      }
+
+      updateInspector(cell);
+      updateStatsAndLegend();
+      renderCanvas();
+    }
+
+    // Pointer Events for unified Mouse + Touch
+    canvas.addEventListener('pointerdown', (e) => {
+      // Middle mouse button always pans
+      if (e.button === 1 || interactionMode === 'pan') {
+        if (e.pointerType === 'mouse') {
+          isPanning = true;
+          panStart = {
+            x: e.clientX,
+            y: e.clientY,
+            scrollLeft: canvasViewport.scrollLeft,
+            scrollTop: canvasViewport.scrollTop
+          };
+          canvas.style.cursor = 'grabbing';
+          e.preventDefault();
+        }
+        return;
+      }
+
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+
+      const cell = getCellFromClientPoint(e.clientX, e.clientY);
+      if (!cell) return;
+
+      isPointerDown = true;
+      dragAction = null;
+      dragSnapshotTaken = false;
+      lastDraggedKey = null;
+      hoveredCell = cell;
+      canvas.setPointerCapture(e.pointerId);
+      applyCellAction(cell);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (isPanning) {
+        const dx = e.clientX - panStart.x;
+        const dy = e.clientY - panStart.y;
+        canvasViewport.scrollLeft = panStart.scrollLeft - dx;
+        canvasViewport.scrollTop = panStart.scrollTop - dy;
+        return;
+      }
+
+      const cell = getCellFromClientPoint(e.clientX, e.clientY);
+      if (isPointerDown) {
+        if (cell) {
+          hoveredCell = cell;
+          applyCellAction(cell);
+        }
+      } else {
+        const changed = (!hoveredCell && cell) || (hoveredCell && !cell) ||
+                        (hoveredCell && cell && (hoveredCell.x !== cell.x || hoveredCell.y !== cell.y));
+        if (changed) {
+          hoveredCell = cell;
+          updateInspector(cell);
+          renderCanvas();
+        }
+      }
+    });
+
+    function endPointerInteraction() {
+      if (isPanning) {
+        isPanning = false;
+        canvas.style.cursor = interactionMode === 'pan' ? 'grab' : 'crosshair';
+      }
+      if (isPointerDown) {
+        isPointerDown = false;
+        if (dragSnapshotTaken) {
+          saveState();
+        }
+        dragAction = null;
+        dragSnapshotTaken = false;
+        lastDraggedKey = null;
+      }
+    }
+
+    canvas.addEventListener('pointerup', endPointerInteraction);
+    canvas.addEventListener('pointercancel', endPointerInteraction);
+    canvas.addEventListener('pointerleave', () => {
+      if (!isPointerDown) {
+        hoveredCell = null;
+        renderCanvas();
+      }
+    });
+
+    // =========================================================================
+    // 6. STATS & COLOR KEY UI
+    // =========================================================================
+    function updateStatsAndLegend() {
+      const totals = {};
+      const dones = {};
+      LEGEND_ORDER.forEach(c => { totals[c] = 0; dones[c] = 0; });
+
+      let grandTotal = 0;
+      let grandDone = 0;
+
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const code = patternGrid[y][x];
+          if (code === '.' || !LEGEND[code]) continue;
+          totals[code]++;
+          grandTotal++;
+          if (completedSet.has(`${x},${y}`)) {
+            dones[code]++;
+            grandDone++;
+          }
+        }
+      }
+
+      // Header progress
+      const pct = grandTotal > 0 ? (grandDone / grandTotal) * 100 : 0;
+      document.getElementById('totalDoneText').textContent = grandDone.toLocaleString();
+      document.getElementById('totalStitchesText').textContent = grandTotal.toLocaleString();
+      document.getElementById('totalPercentText').textContent = pct.toFixed(1) + '%';
+      document.getElementById('totalProgressBar').style.width = pct.toFixed(1) + '%';
+
+      // Spotlight UI indicators
+      const spotlightBanner = document.getElementById('spotlightBanner');
+      const spotlightBannerText = document.getElementById('spotlightBannerText');
+      const resetSpotlightSideBtn = document.getElementById('resetSpotlightSideBtn');
+
+      if (spotlightColor && LEGEND[spotlightColor]) {
+        spotlightBanner.classList.remove('hidden');
+        spotlightBanner.classList.add('inline-flex');
+        spotlightBannerText.textContent = `${LEGEND[spotlightColor].dmc} 강조 보기`;
+        resetSpotlightSideBtn.classList.remove('hidden');
+      } else {
+        spotlightBanner.classList.add('hidden');
+        spotlightBanner.classList.remove('inline-flex');
+        resetSpotlightSideBtn.classList.add('hidden');
+      }
+
+      // Render Color Key Cards
+      colorKeyList.innerHTML = '';
+      LEGEND_ORDER.forEach(code => {
+        const info = LEGEND[code];
+        const total = totals[code];
+        const done = dones[code];
+        const remaining = total - done;
+        const cPct = total > 0 ? Math.round((done / total) * 100) : 0;
+        const isActive = spotlightColor === code;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = `w-full text-left p-2.5 rounded-xl border transition flex flex-col gap-1.5 ${
+          isActive
+            ? 'bg-amber-50 border-amber-400 ring-2 ring-amber-200 shadow-sm'
+            : 'bg-stone-50/60 hover:bg-stone-100/80 border-stone-200'
+        }`;
+        btn.onclick = () => {
+          spotlightColor = spotlightColor === code ? null : code;
+          updateStatsAndLegend();
+          renderCanvas();
+        };
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between gap-2 w-full">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-7 h-7 rounded-lg flex items-center justify-center text-sm font-bold border border-stone-300 shrink-0 shadow-inner"
+                    style="background:${info.cellBg}; color:${info.symbolColor};">
+                ${info.symbol}
+              </span>
+              <div class="min-w-0">
+                <div class="text-xs font-bold text-studio-ink truncate">${info.dmc}</div>
+                <div class="text-[11px] text-studio-muted truncate">${info.name}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-bold ${remaining === 0 && total > 0 ? 'text-emerald-600' : 'text-studio-ink'}">
+                ${done} / ${total}
+              </div>
+              <div class="text-[10px] ${remaining === 0 && total > 0 ? 'text-emerald-600 font-semibold' : 'text-studio-muted'}">
+                ${remaining === 0 && total > 0 ? '완료!' : `남은 ${remaining}코`}
+              </div>
+            </div>
+          </div>
+          <div class="w-full h-1.5 bg-stone-200 rounded-full overflow-hidden">
+            <div class="h-full rounded-full transition-all duration-300 ${remaining === 0 && total > 0 ? 'bg-emerald-500' : 'bg-amber-500'}"
+                 style="width: ${cPct}%"></div>
+          </div>
+        `;
+        colorKeyList.appendChild(btn);
+      });
+    }
+
+    // =========================================================================
+    // 7. CONTROLS & MODES
+    // =========================================================================
+    function setInteractionMode(mode) {
+      interactionMode = mode;
+      const modeCheckBtn = document.getElementById('modeCheckBtn');
+      const modePanBtn = document.getElementById('modePanBtn');
+      const modeEditBtn = document.getElementById('modeEditBtn');
+      const editPaletteBar = document.getElementById('editPaletteBar');
+
+      [modeCheckBtn, modePanBtn, modeEditBtn].forEach(b => {
+        b.className = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition flex items-center gap-1.5 text-studio-muted hover:text-studio-ink';
+      });
+
+      const activeClass = 'px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center gap-1.5 bg-white text-studio-ink shadow-sm';
+      if (mode === 'check') modeCheckBtn.className = activeClass;
+      if (mode === 'pan') modePanBtn.className = activeClass;
+      if (mode === 'edit') modeEditBtn.className = activeClass;
+
+      if (mode === 'pan') {
+        canvas.classList.remove('touch-none-canvas', 'cursor-crosshair');
+        canvas.classList.add('touch-pan-canvas', 'cursor-grab');
+      } else {
+        canvas.classList.remove('touch-pan-canvas', 'cursor-grab');
+        canvas.classList.add('touch-none-canvas', 'cursor-crosshair');
+      }
+
+      editPaletteBar.classList.toggle('hidden', mode !== 'edit');
+      renderCanvas();
+    }
+
+    document.getElementById('modeCheckBtn').addEventListener('click', () => setInteractionMode('check'));
+    document.getElementById('modePanBtn').addEventListener('click', () => setInteractionMode('pan'));
+    document.getElementById('modeEditBtn').addEventListener('click', () => setInteractionMode('edit'));
+
+    // Build Edit Palette Buttons
+    function buildEditPalette() {
+      const container = document.getElementById('editColorButtons');
+      container.innerHTML = '';
+
+      const items = [
+        ...LEGEND_ORDER.map(code => ({ code, label: LEGEND[code].dmc.replace('DMC ', ''), bg: LEGEND[code].cellBg, fg: LEGEND[code].symbolColor, sym: LEGEND[code].symbol })),
+        { code: '.', label: '지우개', bg: '#ffffff', fg: '#ef4444', sym: '✕' }
+      ];
+
+      items.forEach(item => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.dataset.brush = item.code;
+        b.className = `edit-brush-btn px-2 py-1 rounded-lg text-[11px] font-semibold border flex items-center gap-1 transition ${
+          editBrush === item.code ? 'border-amber-600 bg-white ring-2 ring-amber-300' : 'border-amber-200 bg-white/70 hover:bg-white'
+        }`;
+        b.innerHTML = `
+          <span class="w-4 h-4 rounded flex items-center justify-center text-[10px] border border-stone-300" style="background:${item.bg};color:${item.fg}">${item.sym}</span>
+          <span>${item.label}</span>
+        `;
+        b.onclick = () => {
+          editBrush = item.code;
+          buildEditPalette();
+        };
+        container.appendChild(b);
+      });
+    }
+
+    // View Mode Buttons
+    document.querySelectorAll('.view-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.view;
+        document.querySelectorAll('.view-mode-btn').forEach(b => {
+          b.className = 'view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-medium transition text-studio-muted hover:text-studio-ink';
+        });
+        btn.className = 'view-mode-btn px-2.5 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-studio-ink shadow-sm';
+        renderCanvas();
+      });
+    });
+
+    // Zoom Controls
+    function setZoom(val) {
+      zoomPercent = Math.min(260, Math.max(60, Math.round(val / 10) * 10));
+      zoomSlider.value = zoomPercent;
+      zoomLabel.textContent = zoomPercent + '%';
+      renderCanvas();
+    }
+
+    zoomSlider.addEventListener('input', (e) => setZoom(Number(e.target.value)));
+    document.getElementById('zoomInBtn').addEventListener('click', () => setZoom(zoomPercent + 20));
+    document.getElementById('zoomOutBtn').addEventListener('click', () => setZoom(zoomPercent - 20));
+    document.getElementById('zoomFitBtn').addEventListener('click', () => {
+      const availW = canvasViewport.clientWidth - 44;
+      const availH = canvasViewport.clientHeight - 44;
+      const minSide = Math.min(availW, availH);
+      // totalPx ~ cellSize * 53.4, baseCell = 15 => 100% is ~801px
+      const targetPct = Math.floor((minSide / 805) * 100 / 10) * 10;
+      setZoom(Math.max(60, Math.min(180, targetPct)));
+    });
+
+    document.getElementById('dimCompletedToggle').addEventListener('change', (e) => {
+      dimCompleted = e.target.checked;
+      renderCanvas();
+    });
+
+    document.getElementById('undoBtn').addEventListener('click', performUndo);
+
+    document.getElementById('clearSpotlightBtn').addEventListener('click', () => {
+      spotlightColor = null;
+      updateStatsAndLegend();
+      renderCanvas();
+    });
+    document.getElementById('resetSpotlightSideBtn').addEventListener('click', () => {
+      spotlightColor = null;
+      updateStatsAndLegend();
+      renderCanvas();
+    });
+
+    // Keyboard shortcut Ctrl/Cmd + Z for Undo
+    window.addEventListener('keydown', (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        performUndo();
+      }
+    });
+
+    // =========================================================================
+    // 8. BACKUP EXPORT / IMPORT & RESET MODAL
+    // =========================================================================
+    document.getElementById('exportBtn').addEventListener('click', () => {
+      const payload = {
+        app: 'cat-cross-stitch-50x50',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        completed: Array.from(completedSet),
+        patternRows: patternGrid.map(r => r.join('')),
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const dateStr = new Date().toISOString().slice(0, 10);
+      a.href = url;
+      a.download = `젖소고양이_십자수_백업_${dateStr}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('진행 상황 백업 파일이 저장되었습니다.');
+    });
+
+    const importFileInput = document.getElementById('importFileInput');
+    document.getElementById('importBtn').addEventListener('click', () => importFileInput.click());
+    importFileInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const parsed = JSON.parse(ev.target.result);
+          if (!Array.isArray(parsed.completed)) throw new Error('Invalid format');
+          pushUndoSnapshot();
+          completedSet = new Set(parsed.completed);
+          if (Array.isArray(parsed.patternRows) && parsed.patternRows.length === GRID_SIZE) {
+            patternGrid = parsed.patternRows.map(r => r.split(''));
+          }
+          saveState();
+          updateStatsAndLegend();
+          renderCanvas();
+          showToast('백업 파일을 성공적으로 불러왔습니다.');
+        } catch (err) {
+          showToast('올바른 백업 JSON 파일이 아닙니다.');
+        } finally {
+          importFileInput.value = '';
+        }
+      };
+      reader.readAsText(file);
+    });
+
+    // Custom Modal for Reset
+    const confirmModal = document.getElementById('confirmModal');
+    document.getElementById('resetProgressBtn').addEventListener('click', () => {
+      confirmModal.classList.remove('hidden');
+      confirmModal.classList.add('flex');
+    });
+    document.getElementById('modalCancelBtn').addEventListener('click', () => {
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+    });
+    document.getElementById('modalConfirmBtn').addEventListener('click', () => {
+      pushUndoSnapshot();
+      completedSet.clear();
+      saveState();
+      updateStatsAndLegend();
+      renderCanvas();
+      confirmModal.classList.add('hidden');
+      confirmModal.classList.remove('flex');
+      showToast('체크 기록이 초기화되었습니다.');
+    });
+
+    // Toast Helper
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastInner').textContent = msg;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 9. INITIALIZE
+    // =========================================================================
+    window.addEventListener('resize', () => renderCanvas());
+
+    loadState();
+    buildEditPalette();
+    updateStatsAndLegend();
+    updateUndoButton();
+
+    // Auto-fit nicely on initial load for smaller screens
+    if (window.innerWidth < 768) {
+      setZoom(80);
+    } else {
+      renderCanvas();
+    }
+  </script>
+</body>
+</html>
